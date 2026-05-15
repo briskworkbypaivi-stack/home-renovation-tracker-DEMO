@@ -1,0 +1,3161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Home Renovation Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --color-primary: #C97B63;
+    --color-primary-dark: #B5664E;
+    --color-secondary: #E9D8C7;
+    --color-accent: #8DA58B;
+    --color-bg: #F8F5F1;
+    --color-surface: #EFE7DE;
+    --color-text: #40352F;
+    --color-text-muted: #7A6B61;
+    --color-success: #6F8B5D;
+    --color-warning: #B9634F;
+    --color-grey: #B8AEA6;
+    --shadow-card: 0 2px 12px rgba(64, 53, 47, 0.08);
+    --shadow-lg: 0 8px 32px rgba(64, 53, 47, 0.15);
+    --radius-card: 12px;
+    --radius-input: 8px;
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+    --font-mono: 'DM Mono', ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(201, 123, 99, 0.04) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(141, 165, 139, 0.04) 0%, transparent 50%);
+    background-attachment: fixed;
+    padding-bottom: 80px;
+  }
+
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; line-height: 1.2; color: var(--color-text); }
+  h1 { font-size: 2.2rem; }
+  h2 { font-size: 1.6rem; }
+  h3 { font-size: 1.2rem; }
+
+  .mono { font-family: var(--font-mono); }
+
+  button {
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--color-text);
+  }
+
+  input, select, textarea {
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid transparent;
+    border-radius: var(--radius-input);
+    padding: 0.55rem 0.75rem;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--color-primary);
+    background: #fff;
+  }
+  textarea { resize: vertical; min-height: 70px; }
+
+  /* ============= LAYOUT ============= */
+  .app {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1rem 1.5rem 2rem;
+  }
+
+  .top-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1rem 0 1.5rem;
+    border-bottom: 1px solid rgba(64, 53, 47, 0.08);
+    margin-bottom: 1.75rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    background: var(--color-primary);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.2rem;
+  }
+  .brand-title {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+  }
+  .brand-subtitle {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+  }
+  .nav-tab {
+    position: relative;
+    padding: 0.6rem 1rem;
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
+    border-radius: 8px;
+    transition: color 0.15s, background 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .nav-tab:hover { color: var(--color-text); }
+  .nav-tab.active {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+  .nav-tab.active::after {
+    content: "";
+    position: absolute;
+    left: 25%;
+    right: 25%;
+    bottom: -4px;
+    height: 3px;
+    background: var(--color-primary);
+    border-radius: 3px;
+  }
+  .nav-tab .icon { font-size: 1rem; }
+
+  /* ============= MOBILE NAV ============= */
+  .bottom-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid rgba(64, 53, 47, 0.1);
+    z-index: 90;
+    box-shadow: 0 -2px 12px rgba(64, 53, 47, 0.06);
+  }
+  .bottom-nav .nav-tab {
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0.6rem 0;
+    font-size: 0.7rem;
+    border-radius: 0;
+  }
+  .bottom-nav .nav-tab.active::after { display: none; }
+  .bottom-nav .nav-tab.active { background: var(--color-secondary); }
+  .bottom-nav .nav-tab .icon { font-size: 1.2rem; }
+
+  /* ============= VIEWS ============= */
+  .view { display: none; animation: fadeIn 0.2s ease-out; }
+  .view.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .view-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .view-title h1 {
+    margin-bottom: 0.2rem;
+  }
+  .view-title p {
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+  }
+
+  /* ============= BUTTONS ============= */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.1rem;
+    border-radius: var(--radius-input);
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: transform 0.1s, background 0.15s, box-shadow 0.15s;
+    border: 1px solid transparent;
+  }
+  .btn-primary {
+    background: var(--color-primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--color-primary-dark); }
+  .btn-primary:active { transform: translateY(1px); }
+
+  .btn-secondary {
+    background: var(--color-secondary);
+    color: var(--color-text);
+  }
+  .btn-secondary:hover { background: #DCC8B4; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-text);
+    border: 1px solid rgba(64, 53, 47, 0.15);
+  }
+  .btn-ghost:hover { background: var(--color-surface); }
+
+  .btn-danger {
+    background: var(--color-warning);
+    color: #fff;
+  }
+  .btn-danger:hover { background: #A55542; }
+
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    color: var(--color-text-muted);
+    transition: background 0.15s, color 0.15s;
+  }
+  .btn-icon:hover { background: var(--color-surface); color: var(--color-text); }
+
+  .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.85rem; }
+
+  /* ============= CARDS ============= */
+  .card {
+    background: #fff;
+    border-radius: var(--radius-card);
+    padding: 1.25rem;
+    box-shadow: var(--shadow-card);
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  /* ============= KPI CARDS ============= */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .kpi {
+    background: #fff;
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted);
+    margin-bottom: 0.5rem;
+  }
+  .kpi-value {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  .kpi-sub {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    margin-top: 0.3rem;
+  }
+  .kpi.over .kpi-value { color: var(--color-warning); }
+  .kpi.under .kpi-value { color: var(--color-success); }
+
+  /* ============= BADGES ============= */
+  .badge {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    background: var(--color-surface);
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+  .badge-success { background: rgba(111, 139, 93, 0.18); color: var(--color-success); }
+  .badge-warning { background: rgba(185, 99, 79, 0.18); color: var(--color-warning); }
+  .badge-amber { background: rgba(201, 123, 99, 0.18); color: var(--color-primary); }
+  .badge-info { background: rgba(141, 165, 139, 0.18); color: var(--color-accent); }
+  .badge-grey { background: rgba(184, 174, 166, 0.25); color: var(--color-text-muted); }
+
+  .project-pill {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    color: #fff;
+    white-space: nowrap;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ============= DASHBOARD ============= */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  @media (max-width: 1023px) {
+    .dash-grid { grid-template-columns: 1fr; }
+  }
+
+  .bar-chart-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.7rem;
+  }
+  .bar-chart-label {
+    width: 130px;
+    font-size: 0.85rem;
+    color: var(--color-text);
+    flex-shrink: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bar-chart-track {
+    flex: 1;
+    height: 22px;
+    background: var(--color-surface);
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+  .bar-chart-fill {
+    height: 100%;
+    background: var(--color-primary);
+    transition: width 0.4s ease-out;
+  }
+  .bar-chart-fill.over { background: var(--color-warning); }
+  .bar-chart-budget {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--color-text);
+    opacity: 0.4;
+  }
+  .bar-chart-amount {
+    width: 110px;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .bar-chart-amount .over { color: var(--color-warning); }
+
+  /* ============= TABLES ============= */
+  .table-wrapper {
+    overflow-x: auto;
+    border-radius: var(--radius-card);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+  th {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-muted);
+    background: var(--color-surface);
+    border-bottom: 1px solid rgba(64, 53, 47, 0.06);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  th:hover { color: var(--color-text); }
+  th.sort-asc::after { content: " ↑"; color: var(--color-primary); }
+  th.sort-desc::after { content: " ↓"; color: var(--color-primary); }
+
+  td {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid rgba(64, 53, 47, 0.05);
+    font-size: 0.9rem;
+    vertical-align: middle;
+  }
+  tbody tr:nth-child(even) { background: var(--color-bg); }
+  tbody tr:hover { background: var(--color-secondary); }
+  tbody tr.overdue { background: rgba(185, 99, 79, 0.06); }
+  tbody tr.paid { background: rgba(111, 139, 93, 0.05); }
+
+  .row-actions {
+    display: flex;
+    gap: 0.2rem;
+    justify-content: flex-end;
+  }
+
+  /* ============= PROJECTS GRID ============= */
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 1.25rem;
+  }
+  .project-card {
+    background: #fff;
+    border-radius: var(--radius-card);
+    padding: 1.25rem;
+    box-shadow: var(--shadow-card);
+    border-top: 4px solid var(--color-primary);
+    transition: transform 0.15s, box-shadow 0.15s;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .project-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .project-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .project-card-name {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+  }
+  .project-card-dates {
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+  }
+  .progress-bar {
+    height: 8px;
+    background: var(--color-surface);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--color-accent);
+    transition: width 0.4s;
+  }
+  .progress-fill.warning { background: var(--color-primary); animation: pulse 2s infinite; }
+  .progress-fill.over { background: var(--color-warning); }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+  .project-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+  .project-stat {
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+  }
+  .project-stat strong {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    color: var(--color-text);
+    font-weight: 500;
+  }
+  .project-stat.remaining-over strong { color: var(--color-warning); }
+  .project-stat.remaining-good strong { color: var(--color-success); }
+
+  /* ============= CONTRACTORS ============= */
+  .contractor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1.25rem;
+  }
+  .contractor-card {
+    background: #fff;
+    border-radius: var(--radius-card);
+    padding: 1.25rem;
+    box-shadow: var(--shadow-card);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .contractor-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .contractor-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+  }
+  .contractor-name {
+    font-weight: 600;
+    font-size: 1.05rem;
+    line-height: 1.2;
+    margin-bottom: 0.15rem;
+  }
+  .contractor-specialty {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+  .contractor-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  .contractor-detail {
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .contractor-detail a { color: var(--color-primary); text-decoration: none; }
+  .contractor-detail a:hover { text-decoration: underline; }
+
+  /* ============= MODAL ============= */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(64, 53, 47, 0.5);
+    backdrop-filter: blur(2px);
+    z-index: 200;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+    overflow-y: auto;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: var(--radius-card);
+    padding: 1.75rem;
+    max-width: 720px;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+    animation: modalIn 0.2s ease-out;
+    margin: auto;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-muted);
+    font-size: 1.4rem;
+    transition: background 0.15s;
+  }
+  .modal-close:hover { background: var(--color-surface); }
+  .modal-body { margin-bottom: 1.25rem; }
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(64, 53, 47, 0.06);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .form-full { grid-column: 1 / -1; }
+  @media (max-width: 640px) {
+    .form-grid { grid-template-columns: 1fr; }
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+  .form-group label .required { color: var(--color-warning); }
+
+  .swatch-picker {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .swatch {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: transform 0.15s;
+  }
+  .swatch:hover { transform: scale(1.1); }
+  .swatch.active { border-color: var(--color-text); }
+
+  .calc-display {
+    background: var(--color-secondary);
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-input);
+    font-family: var(--font-mono);
+    font-size: 1.3rem;
+    font-weight: 500;
+    text-align: right;
+  }
+
+  /* ============= DRAWER ============= */
+  .drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(64, 53, 47, 0.5);
+    z-index: 150;
+    display: none;
+  }
+  .drawer-overlay.active { display: block; }
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 540px;
+    max-width: 100vw;
+    background: var(--color-bg);
+    z-index: 160;
+    transform: translateX(100%);
+    transition: transform 0.25s ease-out;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+  }
+  .drawer.active { transform: translateX(0); }
+  .drawer-header {
+    background: #fff;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(64, 53, 47, 0.08);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  .drawer-body { padding: 1.5rem; }
+  .drawer-section {
+    margin-bottom: 1.5rem;
+  }
+  .drawer-section h3 {
+    font-size: 1rem;
+    margin-bottom: 0.6rem;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-family: var(--font-body);
+    font-weight: 600;
+  }
+
+  /* ============= FILTERS BAR ============= */
+  .filters-bar {
+    background: #fff;
+    border-radius: var(--radius-card);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+    align-items: end;
+    box-shadow: var(--shadow-card);
+  }
+  .filters-bar label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    margin-bottom: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* ============= EMPTY STATE ============= */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    background: #fff;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+  .empty-state svg {
+    width: 80px;
+    height: 80px;
+    color: var(--color-text-muted);
+    opacity: 0.4;
+    margin-bottom: 1rem;
+  }
+  .empty-state h3 {
+    margin-bottom: 0.5rem;
+  }
+  .empty-state p {
+    color: var(--color-text-muted);
+    margin-bottom: 1rem;
+  }
+
+  /* ============= TOAST ============= */
+  .toast-container {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    pointer-events: none;
+  }
+  .toast {
+    background: var(--color-text);
+    color: #fff;
+    padding: 0.7rem 1.2rem;
+    border-radius: var(--radius-input);
+    box-shadow: var(--shadow-lg);
+    font-size: 0.9rem;
+    animation: toastIn 0.2s ease-out;
+    pointer-events: auto;
+  }
+  .toast.success { background: var(--color-success); }
+  .toast.error { background: var(--color-warning); }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ============= UTILITIES ============= */
+  .text-muted { color: var(--color-text-muted); }
+  .text-success { color: var(--color-success); }
+  .text-warning { color: var(--color-warning); }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+  .text-bold { font-weight: 600; }
+  .flex { display: flex; }
+  .flex-between { display: flex; justify-content: space-between; align-items: center; }
+  .gap-sm { gap: 0.5rem; }
+  .gap-md { gap: 1rem; }
+  .mb-sm { margin-bottom: 0.5rem; }
+  .mb-md { margin-bottom: 1rem; }
+  .mb-lg { margin-bottom: 1.5rem; }
+  .mt-md { margin-top: 1rem; }
+  .nowrap { white-space: nowrap; }
+  .star { color: #E0A934; }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(64, 53, 47, 0.06);
+  }
+  .stat-row:last-child { border-bottom: none; }
+
+  .toggle-group {
+    display: inline-flex;
+    background: var(--color-surface);
+    padding: 3px;
+    border-radius: var(--radius-input);
+    gap: 2px;
+  }
+  .toggle-btn {
+    padding: 0.4rem 0.9rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    transition: background 0.15s, color 0.15s;
+  }
+  .toggle-btn.active {
+    background: #fff;
+    color: var(--color-text);
+    font-weight: 500;
+    box-shadow: 0 1px 4px rgba(64, 53, 47, 0.06);
+  }
+
+  .danger-zone {
+    background: rgba(185, 99, 79, 0.08);
+    border: 1px solid rgba(185, 99, 79, 0.3);
+    padding: 1rem;
+    border-radius: var(--radius-input);
+  }
+
+  /* ============= MOBILE ============= */
+  @media (max-width: 640px) {
+    .app { padding: 0.75rem 1rem 1rem; }
+    body { padding-bottom: 80px; }
+    .top-nav .nav-tabs { display: none; }
+    .bottom-nav { display: flex; }
+    h1 { font-size: 1.7rem; }
+    .kpi-value { font-size: 1.5rem; }
+    .drawer { width: 100vw; }
+    .modal { padding: 1.25rem; }
+    .filters-bar { grid-template-columns: 1fr 1fr; }
+    .dash-grid { grid-template-columns: 1fr; }
+    th, td { padding: 0.5rem 0.6rem; font-size: 0.82rem; }
+    .bar-chart-label { width: 90px; font-size: 0.78rem; }
+    .bar-chart-amount { width: 80px; font-size: 0.75rem; }
+  }
+
+  /* ============= PRINT ============= */
+  @media print {
+    .top-nav, .bottom-nav, .modal-overlay, .drawer, .btn, .filters-bar { display: none !important; }
+    body { background: #fff; padding: 0; }
+    .card { box-shadow: none; border: 1px solid #ddd; }
+    .view { display: block !important; page-break-after: always; }
+  }
+
+  /* ============= MISC ============= */
+  .category-row {
+    display: grid;
+    grid-template-columns: 1fr 130px 32px;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .list-manage {
+    background: var(--color-surface);
+    padding: 0.6rem 0.9rem;
+    border-radius: var(--radius-input);
+    margin-bottom: 0.4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .recent-tx-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid rgba(64, 53, 47, 0.05);
+    font-size: 0.9rem;
+  }
+  .recent-tx-row:last-child { border-bottom: none; }
+  .recent-tx-item { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .recent-tx-amount { font-family: var(--font-mono); font-weight: 500; }
+  .recent-tx-date { font-size: 0.78rem; color: var(--color-text-muted); font-family: var(--font-mono); }
+
+  .overdue-row {
+    padding: 0.75rem;
+    border-left: 3px solid var(--color-warning);
+    background: rgba(185, 99, 79, 0.05);
+    border-radius: 0 var(--radius-input) var(--radius-input) 0;
+    margin-bottom: 0.5rem;
+  }
+
+  .dot-overdue { color: var(--color-warning); margin-left: 4px; }
+
+  .checkbox {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+  }
+
+  details summary {
+    cursor: pointer;
+    padding: 0.5rem 0;
+    font-weight: 500;
+  }
+  details summary:hover { color: var(--color-primary); }
+
+  .timeline {
+    border-left: 2px solid var(--color-secondary);
+    padding-left: 1rem;
+    margin-left: 0.5rem;
+  }
+  .timeline-item {
+    margin-bottom: 0.75rem;
+    position: relative;
+  }
+  .timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -1.4rem;
+    top: 0.4rem;
+    width: 10px;
+    height: 10px;
+    background: var(--color-primary);
+    border-radius: 50%;
+  }
+  .timeline-date {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+  }
+
+  .pulse-warn {
+    animation: pulse 2s infinite;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============= TOP NAV ============= -->
+  <nav class="top-nav">
+    <div class="brand">
+      <div class="brand-icon">🏠</div>
+      <div>
+        <div class="brand-title">Home Renovation Tracker</div>
+        <div class="brand-subtitle">Your renovation, beautifully tracked</div>
+      </div>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-view="dashboard"><span class="icon">📊</span>Dashboard</button>
+      <button class="nav-tab" data-view="projects"><span class="icon">📋</span>Projects</button>
+      <button class="nav-tab" data-view="transactions"><span class="icon">💸</span>Transactions</button>
+      <button class="nav-tab" data-view="contractors"><span class="icon">👷</span>Contractors</button>
+      <button class="nav-tab" data-view="settings"><span class="icon">⚙️</span>Settings</button>
+    </div>
+  </nav>
+
+  <!-- ============= DASHBOARD ============= -->
+  <section id="view-dashboard" class="view active">
+    <div class="view-header">
+      <div class="view-title">
+        <h1>Dashboard</h1>
+        <p>An overview of all your renovation work</p>
+      </div>
+      <div>
+        <select id="dashboard-project-filter" style="min-width: 200px;">
+          <option value="all">All Projects</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="kpi-grid"></div>
+
+    <div class="dash-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Budget vs. Actual by Category</div>
+        </div>
+        <div id="budget-chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Needs Attention</div>
+        </div>
+        <div id="overdue-panel"></div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Top Categories</div>
+        </div>
+        <div class="table-wrapper" id="category-breakdown-wrapper"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Recent Transactions</div>
+          <button class="btn btn-ghost btn-sm" data-view="transactions">View All →</button>
+        </div>
+        <div id="recent-tx"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============= PROJECTS ============= -->
+  <section id="view-projects" class="view">
+    <div class="view-header">
+      <div class="view-title">
+        <h1>Projects</h1>
+        <p>Each room, each renovation — tracked from start to finish</p>
+      </div>
+      <div class="flex gap-sm">
+        <select id="project-sort" style="width: 160px;">
+          <option value="name">Sort: Name</option>
+          <option value="budget">Sort: Budget</option>
+          <option value="used">Sort: % Used</option>
+          <option value="status">Sort: Status</option>
+        </select>
+        <button class="btn btn-primary" id="new-project-btn">+ New Project</button>
+      </div>
+    </div>
+    <div class="project-grid" id="project-grid"></div>
+  </section>
+
+  <!-- ============= TRANSACTIONS ============= -->
+  <section id="view-transactions" class="view">
+    <div class="view-header">
+      <div class="view-title">
+        <h1>Transactions</h1>
+        <p>Every dollar, every item, every receipt</p>
+      </div>
+      <div class="flex gap-sm">
+        <button class="btn btn-ghost btn-sm" id="export-csv-btn">↓ Export CSV</button>
+        <button class="btn btn-ghost btn-sm" id="import-csv-btn">↑ Import CSV</button>
+        <input type="file" id="import-csv-input" accept=".csv" style="display:none">
+        <button class="btn btn-primary" id="new-tx-btn">+ Log Transaction</button>
+      </div>
+    </div>
+
+    <div class="filters-bar">
+      <div>
+        <label>Project</label>
+        <select id="tx-filter-project"><option value="">All</option></select>
+      </div>
+      <div>
+        <label>Category</label>
+        <select id="tx-filter-category"><option value="">All</option></select>
+      </div>
+      <div>
+        <label>Status</label>
+        <select id="tx-filter-status"><option value="">All</option></select>
+      </div>
+      <div>
+        <label>From</label>
+        <input type="date" id="tx-filter-from">
+      </div>
+      <div>
+        <label>To</label>
+        <input type="date" id="tx-filter-to">
+      </div>
+      <div>
+        <label>Search</label>
+        <input type="text" id="tx-filter-search" placeholder="Item, contractor, notes">
+      </div>
+      <div>
+        <button class="btn btn-ghost btn-sm" id="clear-filters">Clear</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding:0;">
+      <div class="table-wrapper">
+        <table id="tx-table">
+          <thead>
+            <tr>
+              <th data-sort="startDate">Start</th>
+              <th data-sort="dueDate">Due</th>
+              <th data-sort="projectName">Project</th>
+              <th data-sort="category">Category</th>
+              <th data-sort="item">Item</th>
+              <th data-sort="unitCost" class="text-right">Unit Cost</th>
+              <th data-sort="qty" class="text-right">Qty</th>
+              <th>Unit</th>
+              <th data-sort="amount" class="text-right">Amount</th>
+              <th data-sort="contractorName">Contractor</th>
+              <th data-sort="paymentStatus">Payment</th>
+              <th data-sort="contractorStatus">Work Status</th>
+              <th>Notes</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tx-tbody"></tbody>
+          <tfoot id="tx-tfoot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============= CONTRACTORS ============= -->
+  <section id="view-contractors" class="view">
+    <div class="view-header">
+      <div class="view-title">
+        <h1>Contractors & Vendors</h1>
+        <p>The people building your home</p>
+      </div>
+      <div class="flex gap-sm">
+        <input type="text" id="contractor-search" placeholder="Search…" style="width: 200px;">
+        <button class="btn btn-primary" id="new-contractor-btn">+ Add Contractor</button>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 1rem;">
+      <div class="toggle-group" id="contractor-type-toggle">
+        <button class="toggle-btn active" data-type="all">All</button>
+        <button class="toggle-btn" data-type="Contractor">Contractors</button>
+        <button class="toggle-btn" data-type="Vendor">Vendors</button>
+      </div>
+    </div>
+
+    <div class="contractor-grid" id="contractor-grid"></div>
+  </section>
+
+  <!-- ============= SETTINGS ============= -->
+  <section id="view-settings" class="view">
+    <div class="view-header">
+      <div class="view-title">
+        <h1>Settings</h1>
+        <p>Personalize your tracker</p>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="card">
+        <div class="card-title mb-md">General</div>
+        <div class="form-group mb-md">
+          <label>Currency Symbol</label>
+          <input type="text" id="setting-currency" maxlength="3">
+        </div>
+        <div class="form-group">
+          <label>App Name (for exports)</label>
+          <input type="text" id="setting-appname">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title mb-md">Categories</div>
+        <div id="settings-categories-list" style="max-height: 280px; overflow-y: auto; margin-bottom: 0.75rem;"></div>
+        <div class="flex gap-sm">
+          <input type="text" id="new-category-input" placeholder="New category name">
+          <button class="btn btn-secondary btn-sm" id="add-category-btn">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="card">
+        <div class="card-title mb-md">Units</div>
+        <div id="settings-units-list" style="max-height: 280px; overflow-y: auto; margin-bottom: 0.75rem;"></div>
+        <div class="flex gap-sm">
+          <input type="text" id="new-unit-input" placeholder="New unit">
+          <button class="btn btn-secondary btn-sm" id="add-unit-btn">Add</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title mb-md">Status Labels</div>
+        <details open>
+          <summary>Payment Statuses</summary>
+          <div id="settings-payment-statuses" style="max-height: 200px; overflow-y: auto; margin: 0.5rem 0;"></div>
+          <div class="flex gap-sm">
+            <input type="text" id="new-payment-status-input" placeholder="Add status">
+            <button class="btn btn-secondary btn-sm" id="add-payment-status-btn">Add</button>
+          </div>
+        </details>
+        <details>
+          <summary>Contractor Statuses</summary>
+          <div id="settings-contractor-statuses" style="max-height: 200px; overflow-y: auto; margin: 0.5rem 0;"></div>
+          <div class="flex gap-sm">
+            <input type="text" id="new-contractor-status-input" placeholder="Add status">
+            <button class="btn btn-secondary btn-sm" id="add-contractor-status-btn">Add</button>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title mb-md">Data Management</div>
+      <div class="flex gap-sm" style="flex-wrap: wrap;">
+        <button class="btn btn-ghost" id="export-json-btn">↓ Export All as JSON</button>
+        <button class="btn btn-ghost" id="import-json-btn">↑ Import JSON Backup</button>
+        <input type="file" id="import-json-input" accept=".json" style="display:none">
+        <button class="btn btn-secondary" id="load-sample-btn">↻ Load Sample Data</button>
+      </div>
+      <div class="danger-zone mt-md">
+        <strong class="text-warning">Danger Zone</strong>
+        <p class="text-muted mb-sm" style="margin: 0.5rem 0;">This will permanently delete all your data.</p>
+        <button class="btn btn-danger btn-sm" id="clear-all-btn">Clear All Data</button>
+      </div>
+    </div>
+
+    <div class="card mt-md text-center">
+      <p class="text-muted">Home Renovation Tracker · v1.0</p>
+      <p class="text-muted" style="font-size: 0.85rem;">Built with care for homeowners</p>
+    </div>
+  </section>
+
+</div>
+
+<!-- ============= BOTTOM NAV (mobile) ============= -->
+<nav class="bottom-nav">
+  <button class="nav-tab active" data-view="dashboard"><span class="icon">📊</span>Home</button>
+  <button class="nav-tab" data-view="projects"><span class="icon">📋</span>Projects</button>
+  <button class="nav-tab" data-view="transactions"><span class="icon">💸</span>Money</button>
+  <button class="nav-tab" data-view="contractors"><span class="icon">👷</span>Crew</button>
+  <button class="nav-tab" data-view="settings"><span class="icon">⚙️</span>Settings</button>
+</nav>
+
+<!-- ============= MODAL ============= -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Title</div>
+      <button class="modal-close" id="modal-close">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<!-- ============= DRAWER ============= -->
+<div class="drawer-overlay" id="drawer-overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div class="modal-title" id="drawer-title">Title</div>
+    <button class="modal-close" id="drawer-close">×</button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+</div>
+
+<!-- ============= TOAST ============= -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ================================================
+// === HOME RENOVATION TRACKER ====================
+// ================================================
+
+const COLOR_PALETTE = ['#C97B63', '#8DA58B', '#B9634F', '#6F8B5D', '#9B7BA3', '#7B8DA5'];
+
+const DEFAULT_CATEGORIES = [
+  'Plumbing','Tile Work','Electrical Fixtures','Drywall Installation','Insulation Materials',
+  'Roofing Shingles','Concrete Foundation','Landscaping Materials','Painting (Interior)',
+  'Windows & Frames','Cabinetry','Flooring','HVAC','Lighting','Hardware','Labor','Permits'
+];
+
+const DEFAULT_UNITS = ['ft','sq.m','sq.ft','roll','panel','bundle','unit','gallon','piece','meter','set','kg','box','liter','hour','day','item','pack','cubic yd'];
+
+const DEFAULT_CONTRACTOR_STATUSES = [
+  'Not Contacted','Contacted','Requested Estimate','Estimate Received','Waiting for Response',
+  'Contractor Assigned','Negotiating Terms','Work Scheduled','In Progress','Work Completed',
+  'Issue Reported','Fix Scheduled','On Hold','Canceled by Contractor','Reassigned to New Vendor',
+  'Final Inspection Pending','Approved for Payment','Delayed','Urgent Attention Required','Archived'
+];
+
+const DEFAULT_PAYMENT_STATUSES = [
+  'Paid','Not Paid','Deposit Paid','Pending Invoice','Partially Paid','Awaiting Approval',
+  'Payment Scheduled','Overdue','Disputed','Refunded','Cancelled','On Hold','Reimbursed',
+  'Auto-Deducted','Vendor Credit Issued','Needs Manual Review','Scheduled via Bank Transfer',
+  'Paid via Cash','Payment Failed','Payment in Process'
+];
+
+// ================================================
+// === STATE & STORAGE ============================
+// ================================================
+const App = {
+  state: {
+    currentView: 'dashboard',
+    dashboardProject: 'all',
+    projects: [],
+    transactions: [],
+    contractors: [],
+    settings: {},
+    txSort: { key: 'startDate', dir: 'desc' },
+    txFilters: { project: '', category: '', status: '', from: '', to: '', search: '' },
+    projectSort: 'name',
+    contractorType: 'all',
+    contractorSearch: ''
+  },
+
+  load() {
+    try {
+      this.state.projects = JSON.parse(localStorage.getItem('reno_projects') || '[]');
+      this.state.transactions = JSON.parse(localStorage.getItem('reno_transactions') || '[]');
+      this.state.contractors = JSON.parse(localStorage.getItem('reno_contractors') || '[]');
+      this.state.settings = JSON.parse(localStorage.getItem('reno_settings') || 'null') || this.defaultSettings();
+    } catch (e) {
+      console.error('Load error:', e);
+      this.resetState();
+    }
+
+    if (!this.state.projects.length && !localStorage.getItem('reno_initialized')) {
+      loadSampleData();
+      localStorage.setItem('reno_initialized', '1');
+    }
+  },
+
+  defaultSettings() {
+    return {
+      currency: '$',
+      appName: 'My Renovation',
+      categories: [...DEFAULT_CATEGORIES],
+      units: [...DEFAULT_UNITS],
+      contractorStatuses: [...DEFAULT_CONTRACTOR_STATUSES],
+      paymentStatuses: [...DEFAULT_PAYMENT_STATUSES]
+    };
+  },
+
+  resetState() {
+    this.state.projects = [];
+    this.state.transactions = [];
+    this.state.contractors = [];
+    this.state.settings = this.defaultSettings();
+  },
+
+  save() {
+    localStorage.setItem('reno_projects', JSON.stringify(this.state.projects));
+    localStorage.setItem('reno_transactions', JSON.stringify(this.state.transactions));
+    localStorage.setItem('reno_contractors', JSON.stringify(this.state.contractors));
+    localStorage.setItem('reno_settings', JSON.stringify(this.state.settings));
+    showToast('Saved ✓', 'success');
+  },
+
+  navigate(view) {
+    this.state.currentView = view;
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + view).classList.add('active');
+    document.querySelectorAll('.nav-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.view === view);
+    });
+    this.render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  },
+
+  render() {
+    switch (this.state.currentView) {
+      case 'dashboard': renderDashboard(); break;
+      case 'projects': renderProjects(); break;
+      case 'transactions': renderTransactions(); break;
+      case 'contractors': renderContractors(); break;
+      case 'settings': renderSettings(); break;
+    }
+  }
+};
+
+// ================================================
+// === UTILITIES ==================================
+// ================================================
+function uuid() {
+  return crypto.randomUUID?.() ||
+    'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+      const r = Math.random() * 16 | 0;
+      return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+    });
+}
+
+function formatCurrency(amount, currency) {
+  currency = currency || App.state.settings.currency || '$';
+  const sign = amount < 0 ? '-' : '';
+  const abs = Math.abs(amount);
+  return sign + currency + new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(abs);
+}
+
+function formatDate(iso) {
+  if (!iso) return '—';
+  try {
+    const d = new Date(iso + (iso.length === 10 ? 'T00:00:00' : ''));
+    return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(d);
+  } catch { return iso; }
+}
+
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function isOverdue(tx) {
+  if (!tx.dueDate) return false;
+  if (tx.paymentStatus === 'Paid' || tx.paymentStatus === 'Reimbursed' || tx.paymentStatus === 'Refunded') return false;
+  return tx.dueDate < today();
+}
+
+function escapeHtml(str) {
+  if (str == null) return '';
+  return String(str).replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[ch]);
+}
+
+function getProject(id) {
+  return App.state.projects.find(p => p.id === id);
+}
+
+function projectColor(id) {
+  const p = getProject(id);
+  return p?.color || 'var(--color-primary)';
+}
+
+function projectName(id) {
+  return getProject(id)?.name || '—';
+}
+
+function paymentStatusClass(status) {
+  if (!status) return 'badge-grey';
+  if (['Paid', 'Reimbursed', 'Paid via Cash'].includes(status)) return 'badge-success';
+  if (['Not Paid', 'Overdue', 'Payment Failed'].includes(status)) return 'badge-warning';
+  if (['Deposit Paid', 'Pending Invoice', 'Partially Paid', 'Payment Scheduled', 'Payment in Process'].includes(status)) return 'badge-amber';
+  if (['Cancelled', 'Disputed', 'Refunded'].includes(status)) return 'badge-grey';
+  return 'badge-info';
+}
+
+function contractorStatusClass(status) {
+  if (!status) return 'badge-grey';
+  if (['Work Completed', 'Approved for Payment', 'Final Inspection Pending'].includes(status)) return 'badge-success';
+  if (['Urgent Attention Required', 'Issue Reported', 'Delayed', 'Canceled by Contractor'].includes(status)) return 'badge-warning';
+  if (['In Progress', 'Work Scheduled', 'Contractor Assigned'].includes(status)) return 'badge-amber';
+  return 'badge-info';
+}
+
+function projectStatusClass(status) {
+  if (status === 'Completed') return 'badge-success';
+  if (status === 'In Progress') return 'badge-amber';
+  if (status === 'On Hold') return 'badge-warning';
+  return 'badge-grey';
+}
+
+function initials(name) {
+  if (!name) return '?';
+  return name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+}
+
+// ================================================
+// === TOAST ======================================
+// ================================================
+let toastCount = 0;
+function showToast(message, type = '') {
+  const id = ++toastCount;
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = message;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'all 0.3s';
+    setTimeout(() => el.remove(), 300);
+  }, 2000);
+}
+
+// ================================================
+// === MODAL ======================================
+// ================================================
+function openModal({ title, body, footer }) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = body;
+  document.getElementById('modal-footer').innerHTML = footer || '';
+  document.getElementById('modal-overlay').classList.add('active');
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('active');
+}
+
+function confirmDialog(message, onConfirm, opts = {}) {
+  openModal({
+    title: opts.title || 'Are you sure?',
+    body: `<p>${escapeHtml(message)}</p>`,
+    footer: `
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn ${opts.danger ? 'btn-danger' : 'btn-primary'}" id="confirm-yes">${opts.confirmText || 'Confirm'}</button>
+    `
+  });
+  document.getElementById('confirm-yes').onclick = () => {
+    closeModal();
+    onConfirm();
+  };
+}
+
+// ================================================
+// === DRAWER =====================================
+// ================================================
+function openDrawer({ title, body }) {
+  document.getElementById('drawer-title').textContent = title;
+  document.getElementById('drawer-body').innerHTML = body;
+  document.getElementById('drawer-overlay').classList.add('active');
+  document.getElementById('drawer').classList.add('active');
+}
+function closeDrawer() {
+  document.getElementById('drawer-overlay').classList.remove('active');
+  document.getElementById('drawer').classList.remove('active');
+}
+
+// ================================================
+// === DASHBOARD ==================================
+// ================================================
+function renderDashboard() {
+  // Populate project filter
+  const sel = document.getElementById('dashboard-project-filter');
+  const current = sel.value || 'all';
+  sel.innerHTML = '<option value="all">All Projects</option>' +
+    App.state.projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+  sel.value = current === 'all' ? 'all' : (App.state.projects.find(p => p.id === current) ? current : 'all');
+  App.state.dashboardProject = sel.value;
+
+  const projFilter = App.state.dashboardProject;
+  const projects = projFilter === 'all' ? App.state.projects : App.state.projects.filter(p => p.id === projFilter);
+  const transactions = projFilter === 'all' ? App.state.transactions : App.state.transactions.filter(t => t.projectId === projFilter);
+
+  // KPIs
+  const totalBudget = projects.reduce((s, p) => s + (Number(p.totalBudget) || 0), 0);
+  const actual = transactions.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+  const remaining = totalBudget - actual;
+
+  document.getElementById('kpi-grid').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Total Budget</div>
+      <div class="kpi-value mono">${formatCurrency(totalBudget)}</div>
+      <div class="kpi-sub">across ${projects.length} project${projects.length === 1 ? '' : 's'}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Actual Spend</div>
+      <div class="kpi-value mono">${formatCurrency(actual)}</div>
+      <div class="kpi-sub">${transactions.length} transaction${transactions.length === 1 ? '' : 's'} logged</div>
+    </div>
+    <div class="kpi ${remaining < 0 ? 'over' : 'under'}">
+      <div class="kpi-label">Remaining</div>
+      <div class="kpi-value mono">${formatCurrency(remaining)}</div>
+      <div class="kpi-sub">${remaining < 0 ? 'Over budget' : totalBudget > 0 ? Math.round((1 - actual / totalBudget) * 100) + '% remaining' : '—'}</div>
+    </div>
+  `;
+
+  // Budget vs Actual chart
+  renderBudgetChart(projects, transactions);
+
+  // Category breakdown
+  renderCategoryBreakdown(projects, transactions);
+
+  // Recent transactions
+  renderRecentTx(transactions);
+
+  // Overdue/attention panel
+  renderOverduePanel(transactions);
+}
+
+function renderBudgetChart(projects, transactions) {
+  // Aggregate by category
+  const byCat = {};
+  projects.forEach(p => {
+    (p.categories || []).forEach(c => {
+      byCat[c.name] = byCat[c.name] || { budget: 0, actual: 0 };
+      byCat[c.name].budget += Number(c.budget) || 0;
+    });
+  });
+  transactions.forEach(t => {
+    if (!t.category) return;
+    byCat[t.category] = byCat[t.category] || { budget: 0, actual: 0 };
+    byCat[t.category].actual += Number(t.amount) || 0;
+  });
+
+  const rows = Object.entries(byCat)
+    .map(([name, v]) => ({ name, ...v }))
+    .filter(r => r.budget > 0 || r.actual > 0)
+    .sort((a, b) => b.actual - a.actual)
+    .slice(0, 10);
+
+  const container = document.getElementById('budget-chart');
+  if (!rows.length) {
+    container.innerHTML = emptyStateHTML('No category data yet', 'Add projects with budget categories to see this chart.');
+    return;
+  }
+
+  const maxVal = Math.max(...rows.map(r => Math.max(r.budget, r.actual)), 1);
+  container.innerHTML = rows.map(r => {
+    const actualPct = Math.min(100, (r.actual / maxVal) * 100);
+    const budgetPct = (r.budget / maxVal) * 100;
+    const over = r.actual > r.budget && r.budget > 0;
+    return `
+      <div class="bar-chart-row">
+        <div class="bar-chart-label" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</div>
+        <div class="bar-chart-track">
+          <div class="bar-chart-fill ${over ? 'over' : ''}" style="width: ${actualPct}%;"></div>
+          ${r.budget > 0 ? `<div class="bar-chart-budget" style="left: ${budgetPct}%;"></div>` : ''}
+        </div>
+        <div class="bar-chart-amount">
+          <span class="${over ? 'over' : ''}">${formatCurrency(r.actual)}</span>
+          <span class="text-muted" style="font-size:0.7rem;">/${formatCurrency(r.budget)}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderCategoryBreakdown(projects, transactions) {
+  const byCat = {};
+  projects.forEach(p => {
+    (p.categories || []).forEach(c => {
+      byCat[c.name] = byCat[c.name] || { budget: 0, actual: 0 };
+      byCat[c.name].budget += Number(c.budget) || 0;
+    });
+  });
+  transactions.forEach(t => {
+    if (!t.category) return;
+    byCat[t.category] = byCat[t.category] || { budget: 0, actual: 0 };
+    byCat[t.category].actual += Number(t.amount) || 0;
+  });
+
+  const rows = Object.entries(byCat)
+    .map(([name, v]) => ({ name, ...v, diff: v.budget - v.actual }))
+    .filter(r => r.budget > 0 || r.actual > 0)
+    .sort((a, b) => b.actual - a.actual)
+    .slice(0, 10);
+
+  const wrap = document.getElementById('category-breakdown-wrapper');
+  if (!rows.length) {
+    wrap.innerHTML = '<p class="text-muted text-center" style="padding: 1rem;">No data yet</p>';
+    return;
+  }
+
+  wrap.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th class="text-right">Budget</th>
+          <th class="text-right">Actual</th>
+          <th class="text-right">Difference</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(r => `
+          <tr>
+            <td>${escapeHtml(r.name)}</td>
+            <td class="text-right mono">${formatCurrency(r.budget)}</td>
+            <td class="text-right mono">${formatCurrency(r.actual)}</td>
+            <td class="text-right mono ${r.diff < 0 ? 'text-warning' : 'text-success'}">
+              ${r.diff < 0 ? '−' : '+'}${formatCurrency(Math.abs(r.diff))}
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function renderRecentTx(transactions) {
+  const recent = [...transactions].sort((a, b) => (b.createdAt || b.startDate || '').localeCompare(a.createdAt || a.startDate || '')).slice(0, 8);
+  const container = document.getElementById('recent-tx');
+  if (!recent.length) {
+    container.innerHTML = '<p class="text-muted text-center" style="padding: 1rem;">No transactions yet</p>';
+    return;
+  }
+  container.innerHTML = recent.map(t => {
+    const proj = getProject(t.projectId);
+    return `
+      <div class="recent-tx-row">
+        <span class="project-pill" style="background:${proj?.color || 'var(--color-primary)'};" title="${escapeHtml(proj?.name || '')}">${escapeHtml((proj?.name || '—').slice(0, 14))}</span>
+        <div class="recent-tx-item" title="${escapeHtml(t.item)}">${escapeHtml(t.item)}</div>
+        <div class="recent-tx-amount">${formatCurrency(t.amount)}</div>
+        <span class="badge ${paymentStatusClass(t.paymentStatus)}">${escapeHtml(t.paymentStatus || '—')}</span>
+        <div class="recent-tx-date">${formatDate(t.startDate)}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderOverduePanel(transactions) {
+  const overdue = transactions.filter(isOverdue);
+  const urgentContractors = App.state.contractors.filter(c =>
+    ['Urgent Attention Required', 'Issue Reported', 'Delayed'].includes(c.status)
+  );
+  const container = document.getElementById('overdue-panel');
+
+  if (!overdue.length && !urgentContractors.length) {
+    container.innerHTML = '<p class="text-muted text-center" style="padding: 1rem;">All caught up! 🌿</p>';
+    return;
+  }
+
+  let html = '';
+  overdue.forEach(t => {
+    html += `
+      <div class="overdue-row">
+        <div class="flex-between">
+          <strong>${escapeHtml(t.item)}</strong>
+          <span class="badge badge-warning">${escapeHtml(t.paymentStatus)}</span>
+        </div>
+        <div class="text-muted" style="font-size: 0.82rem; margin-top: 0.2rem;">
+          ${escapeHtml(projectName(t.projectId))} · Due ${formatDate(t.dueDate)} · ${formatCurrency(t.amount)}
+        </div>
+      </div>
+    `;
+  });
+  urgentContractors.forEach(c => {
+    html += `
+      <div class="overdue-row">
+        <div class="flex-between">
+          <strong>${escapeHtml(c.name)}</strong>
+          <span class="badge badge-warning">${escapeHtml(c.status)}</span>
+        </div>
+        <div class="text-muted" style="font-size: 0.82rem; margin-top: 0.2rem;">
+          ${escapeHtml(c.specialty || c.type)}
+        </div>
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+}
+
+// ================================================
+// === PROJECTS ===================================
+// ================================================
+function projectActual(id) {
+  return App.state.transactions
+    .filter(t => t.projectId === id)
+    .reduce((s, t) => s + (Number(t.amount) || 0), 0);
+}
+
+function renderProjects() {
+  const grid = document.getElementById('project-grid');
+  if (!App.state.projects.length) {
+    grid.innerHTML = emptyStateHTML('No projects yet', 'Click + New Project to start tracking your first renovation.');
+    return;
+  }
+
+  const sortKey = App.state.projectSort;
+  const sorted = [...App.state.projects].sort((a, b) => {
+    if (sortKey === 'name') return a.name.localeCompare(b.name);
+    if (sortKey === 'budget') return (b.totalBudget || 0) - (a.totalBudget || 0);
+    if (sortKey === 'used') {
+      const aUsed = a.totalBudget > 0 ? projectActual(a.id) / a.totalBudget : 0;
+      const bUsed = b.totalBudget > 0 ? projectActual(b.id) / b.totalBudget : 0;
+      return bUsed - aUsed;
+    }
+    if (sortKey === 'status') return (a.status || '').localeCompare(b.status || '');
+    return 0;
+  });
+
+  grid.innerHTML = sorted.map(p => {
+    const actual = projectActual(p.id);
+    const budget = Number(p.totalBudget) || 0;
+    const remaining = budget - actual;
+    const pct = budget > 0 ? Math.min(100, (actual / budget) * 100) : 0;
+    const over = actual > budget && budget > 0;
+    const warn = pct >= 90 && !over;
+    return `
+      <div class="project-card" style="border-top-color: ${p.color || 'var(--color-primary)'};" onclick="openProjectDetail('${p.id}')">
+        <div class="project-card-header">
+          <div>
+            <div class="project-card-name">${escapeHtml(p.name)}</div>
+            <div class="project-card-dates">${formatDate(p.startDate)} – ${formatDate(p.endDate)}</div>
+          </div>
+          <span class="badge ${projectStatusClass(p.status)}">${escapeHtml(p.status || 'Not Started')}</span>
+        </div>
+        <div>
+          <div class="flex-between" style="margin-bottom: 0.3rem;">
+            <span class="text-muted" style="font-size: 0.8rem;">${Math.round(pct)}% of budget used</span>
+            <span style="font-size: 0.8rem;" class="${over ? 'text-warning' : ''}">${over ? 'Over budget' : ''}</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill ${over ? 'over' : warn ? 'warning' : ''}" style="width: ${pct}%;"></div>
+          </div>
+        </div>
+        <div class="project-stats">
+          <div class="project-stat">
+            Budget <strong>${formatCurrency(budget)}</strong>
+          </div>
+          <div class="project-stat">
+            Actual <strong>${formatCurrency(actual)}</strong>
+          </div>
+          <div class="project-stat ${remaining < 0 ? 'remaining-over' : 'remaining-good'}">
+            ${remaining < 0 ? 'Over' : 'Left'} <strong>${formatCurrency(Math.abs(remaining))}</strong>
+          </div>
+        </div>
+        <div class="flex gap-sm" style="margin-top: auto; padding-top: 0.5rem;">
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); openProjectDetail('${p.id}')">View Details</button>
+          <button class="btn-icon" onclick="event.stopPropagation(); openProjectForm('${p.id}')" title="Edit">✎</button>
+          <button class="btn-icon" onclick="event.stopPropagation(); deleteProject('${p.id}')" title="Delete">🗑</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openProjectForm(id) {
+  const editing = id ? getProject(id) : null;
+  const p = editing || {
+    id: '',
+    name: '',
+    description: '',
+    startDate: today(),
+    endDate: '',
+    status: 'Not Started',
+    totalBudget: 0,
+    color: COLOR_PALETTE[0],
+    categories: []
+  };
+
+  const statuses = ['Not Started', 'In Progress', 'On Hold', 'Completed'];
+
+  openModal({
+    title: editing ? 'Edit Project' : 'New Project',
+    body: `
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label>Project Name <span class="required">*</span></label>
+          <input type="text" id="pf-name" value="${escapeHtml(p.name)}" placeholder="e.g. Kitchen Remodel">
+        </div>
+        <div class="form-group form-full">
+          <label>Description</label>
+          <textarea id="pf-desc">${escapeHtml(p.description)}</textarea>
+        </div>
+        <div class="form-group">
+          <label>Start Date</label>
+          <input type="date" id="pf-start" value="${p.startDate || ''}">
+        </div>
+        <div class="form-group">
+          <label>End Date</label>
+          <input type="date" id="pf-end" value="${p.endDate || ''}">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="pf-status">
+            ${statuses.map(s => `<option value="${s}" ${p.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Total Budget</label>
+          <input type="number" id="pf-budget" value="${p.totalBudget || 0}" min="0" step="100">
+        </div>
+        <div class="form-group form-full">
+          <label>Project Color</label>
+          <div class="swatch-picker" id="pf-swatches">
+            ${COLOR_PALETTE.map(c => `<div class="swatch ${p.color === c ? 'active' : ''}" style="background:${c};" data-color="${c}"></div>`).join('')}
+          </div>
+        </div>
+        <div class="form-group form-full">
+          <label>Category Budgets</label>
+          <div id="pf-categories"></div>
+          <button type="button" class="btn btn-ghost btn-sm mt-md" id="pf-add-cat">+ Add Category</button>
+        </div>
+      </div>
+    `,
+    footer: `
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="pf-save">${editing ? 'Save Changes' : 'Create Project'}</button>
+    `
+  });
+
+  // Swatch interactivity
+  let chosenColor = p.color;
+  document.getElementById('pf-swatches').addEventListener('click', e => {
+    if (e.target.classList.contains('swatch')) {
+      chosenColor = e.target.dataset.color;
+      document.querySelectorAll('#pf-swatches .swatch').forEach(s => s.classList.toggle('active', s.dataset.color === chosenColor));
+    }
+  });
+
+  // Category rows
+  const catContainer = document.getElementById('pf-categories');
+  function renderCatRows(cats) {
+    catContainer.innerHTML = cats.map((c, i) => `
+      <div class="category-row">
+        <select data-i="${i}" class="pf-cat-name">
+          <option value="">Choose…</option>
+          ${App.state.settings.categories.map(cat => `<option value="${escapeHtml(cat)}" ${c.name === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`).join('')}
+        </select>
+        <input type="number" data-i="${i}" class="pf-cat-budget" value="${c.budget || 0}" min="0" step="100" placeholder="Budget">
+        <button class="btn-icon pf-cat-del" data-i="${i}" type="button">×</button>
+      </div>
+    `).join('');
+    catContainer.querySelectorAll('.pf-cat-del').forEach(btn => {
+      btn.onclick = () => {
+        const idx = +btn.dataset.i;
+        currentCats.splice(idx, 1);
+        renderCatRows(currentCats);
+      };
+    });
+    catContainer.querySelectorAll('.pf-cat-name').forEach(sel => {
+      sel.onchange = () => { currentCats[+sel.dataset.i].name = sel.value; };
+    });
+    catContainer.querySelectorAll('.pf-cat-budget').forEach(inp => {
+      inp.onchange = () => { currentCats[+inp.dataset.i].budget = Number(inp.value) || 0; };
+    });
+  }
+  const currentCats = JSON.parse(JSON.stringify(p.categories || []));
+  renderCatRows(currentCats);
+
+  document.getElementById('pf-add-cat').onclick = () => {
+    currentCats.push({ name: '', budget: 0 });
+    renderCatRows(currentCats);
+  };
+
+  document.getElementById('pf-save').onclick = () => {
+    const name = document.getElementById('pf-name').value.trim();
+    if (!name) {
+      showToast('Project name is required', 'error');
+      return;
+    }
+    const cats = currentCats.filter(c => c.name);
+    const totalFromCats = cats.reduce((s, c) => s + (Number(c.budget) || 0), 0);
+    const manualBudget = Number(document.getElementById('pf-budget').value) || 0;
+    const total = totalFromCats > 0 ? Math.max(manualBudget, totalFromCats) : manualBudget;
+
+    const data = {
+      id: editing?.id || uuid(),
+      name,
+      description: document.getElementById('pf-desc').value,
+      startDate: document.getElementById('pf-start').value,
+      endDate: document.getElementById('pf-end').value,
+      status: document.getElementById('pf-status').value,
+      totalBudget: total,
+      color: chosenColor,
+      categories: cats
+    };
+
+    if (editing) {
+      Object.assign(editing, data);
+    } else {
+      App.state.projects.push(data);
+    }
+    App.save();
+    closeModal();
+    App.render();
+  };
+}
+
+function deleteProject(id) {
+  const p = getProject(id);
+  if (!p) return;
+  const txCount = App.state.transactions.filter(t => t.projectId === id).length;
+  confirmDialog(
+    `Delete "${p.name}"? ${txCount > 0 ? `This will leave ${txCount} transaction${txCount === 1 ? '' : 's'} orphaned.` : ''}`,
+    () => {
+      App.state.projects = App.state.projects.filter(x => x.id !== id);
+      App.save();
+      App.render();
+    },
+    { danger: true, confirmText: 'Delete Project' }
+  );
+}
+
+function openProjectDetail(id) {
+  const p = getProject(id);
+  if (!p) return;
+  const txs = App.state.transactions.filter(t => t.projectId === id);
+  const totalActual = txs.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+  const catRows = (p.categories || []).map(c => {
+    const actual = txs.filter(t => t.category === c.name).reduce((s, t) => s + (Number(t.amount) || 0), 0);
+    const remaining = c.budget - actual;
+    return `
+      <tr>
+        <td>${escapeHtml(c.name)}</td>
+        <td class="text-right mono">${formatCurrency(c.budget)}</td>
+        <td class="text-right mono">${formatCurrency(actual)}</td>
+        <td class="text-right mono ${remaining < 0 ? 'text-warning' : 'text-success'}">${formatCurrency(remaining)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  const linkedContractors = [...new Set(txs.map(t => t.contractorId).filter(Boolean))]
+    .map(cId => App.state.contractors.find(c => c.id === cId))
+    .filter(Boolean);
+
+  const start = p.startDate ? new Date(p.startDate) : null;
+  const end = p.endDate ? new Date(p.endDate) : null;
+  const now = new Date();
+  let timelinePct = 0;
+  if (start && end && end > start) {
+    timelinePct = Math.min(100, Math.max(0, ((now - start) / (end - start)) * 100));
+  }
+
+  openDrawer({
+    title: p.name,
+    body: `
+      <div class="drawer-section">
+        <div class="flex-between mb-md">
+          <span class="badge ${projectStatusClass(p.status)}">${escapeHtml(p.status || 'Not Started')}</span>
+          <div class="flex gap-sm">
+            <button class="btn btn-ghost btn-sm" onclick="closeDrawer(); openProjectForm('${p.id}')">Edit</button>
+            <button class="btn btn-ghost btn-sm" onclick="closeDrawer(); openTxForm(null, '${p.id}')">+ Transaction</button>
+          </div>
+        </div>
+        ${p.description ? `<p class="text-muted">${escapeHtml(p.description)}</p>` : ''}
+      </div>
+
+      <div class="drawer-section">
+        <h3>Budget Summary</h3>
+        <div class="stat-row"><span>Total Budget</span><strong class="mono">${formatCurrency(p.totalBudget)}</strong></div>
+        <div class="stat-row"><span>Spent So Far</span><strong class="mono">${formatCurrency(totalActual)}</strong></div>
+        <div class="stat-row"><span>Remaining</span><strong class="mono ${(p.totalBudget - totalActual) < 0 ? 'text-warning' : 'text-success'}">${formatCurrency(p.totalBudget - totalActual)}</strong></div>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Timeline</h3>
+        <div class="flex-between mb-sm" style="font-size: 0.85rem;" class="text-muted">
+          <span>${formatDate(p.startDate)}</span>
+          <span class="text-muted">${Math.round(timelinePct)}%</span>
+          <span>${formatDate(p.endDate)}</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width: ${timelinePct}%; background: ${p.color};"></div></div>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Category Breakdown</h3>
+        ${p.categories?.length ? `
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Category</th><th class="text-right">Budget</th><th class="text-right">Actual</th><th class="text-right">Remaining</th></tr></thead>
+              <tbody>${catRows}</tbody>
+            </table>
+          </div>` : '<p class="text-muted">No categories set</p>'}
+      </div>
+
+      <div class="drawer-section">
+        <h3>Linked Contractors</h3>
+        ${linkedContractors.length ? linkedContractors.map(c => `
+          <div class="list-manage">
+            <div>
+              <strong>${escapeHtml(c.name)}</strong>
+              <div class="text-muted" style="font-size: 0.8rem;">${escapeHtml(c.specialty || c.type)}</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="closeDrawer(); openContractorDetail('${c.id}')">View</button>
+          </div>
+        `).join('') : '<p class="text-muted">No contractors linked yet</p>'}
+      </div>
+
+      <div class="drawer-section">
+        <h3>Recent Transactions (${txs.length})</h3>
+        ${txs.length ? txs.slice(0, 8).map(t => `
+          <div class="recent-tx-row">
+            <div class="recent-tx-item">${escapeHtml(t.item)}</div>
+            <div class="recent-tx-amount">${formatCurrency(t.amount)}</div>
+            <span class="badge ${paymentStatusClass(t.paymentStatus)}">${escapeHtml(t.paymentStatus || '—')}</span>
+          </div>
+        `).join('') : '<p class="text-muted">No transactions logged yet</p>'}
+      </div>
+    `
+  });
+}
+
+// ================================================
+// === TRANSACTIONS ===============================
+// ================================================
+function renderTransactions() {
+  // populate filters
+  ['tx-filter-project'].forEach(id => {
+    const sel = document.getElementById(id);
+    const curr = sel.value;
+    sel.innerHTML = '<option value="">All Projects</option>' +
+      App.state.projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+    sel.value = curr;
+  });
+
+  const catSel = document.getElementById('tx-filter-category');
+  const currCat = catSel.value;
+  catSel.innerHTML = '<option value="">All Categories</option>' +
+    App.state.settings.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  catSel.value = currCat;
+
+  const statSel = document.getElementById('tx-filter-status');
+  const currStat = statSel.value;
+  statSel.innerHTML = '<option value="">All Statuses</option>' +
+    App.state.settings.paymentStatuses.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+  statSel.value = currStat;
+
+  const f = App.state.txFilters;
+  let rows = App.state.transactions.map(t => ({
+    ...t,
+    projectName: projectName(t.projectId),
+    projectColor: getProject(t.projectId)?.color || 'var(--color-primary)'
+  }));
+
+  if (f.project) rows = rows.filter(t => t.projectId === f.project);
+  if (f.category) rows = rows.filter(t => t.category === f.category);
+  if (f.status) rows = rows.filter(t => t.paymentStatus === f.status);
+  if (f.from) rows = rows.filter(t => (t.startDate || '') >= f.from);
+  if (f.to) rows = rows.filter(t => (t.startDate || '') <= f.to);
+  if (f.search) {
+    const q = f.search.toLowerCase();
+    rows = rows.filter(t =>
+      (t.item || '').toLowerCase().includes(q) ||
+      (t.contractorName || '').toLowerCase().includes(q) ||
+      (t.notes || '').toLowerCase().includes(q)
+    );
+  }
+
+  // sort
+  const { key, dir } = App.state.txSort;
+  rows.sort((a, b) => {
+    let av = a[key], bv = b[key];
+    if (typeof av === 'number' || typeof bv === 'number') {
+      av = Number(av) || 0; bv = Number(bv) || 0;
+      return dir === 'asc' ? av - bv : bv - av;
+    }
+    av = (av || '').toString().toLowerCase();
+    bv = (bv || '').toString().toLowerCase();
+    return dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+  });
+
+  // sort indicators
+  document.querySelectorAll('#tx-table th[data-sort]').forEach(th => {
+    th.classList.remove('sort-asc', 'sort-desc');
+    if (th.dataset.sort === key) {
+      th.classList.add(dir === 'asc' ? 'sort-asc' : 'sort-desc');
+    }
+  });
+
+  const tbody = document.getElementById('tx-tbody');
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="14" style="padding: 2rem;">${emptyStateHTML('No transactions match', 'Try clearing filters, or log a new transaction.')}</td></tr>`;
+    document.getElementById('tx-tfoot').innerHTML = '';
+    return;
+  }
+
+  tbody.innerHTML = rows.map(t => {
+    const overdueFlag = isOverdue(t);
+    const paid = t.paymentStatus === 'Paid';
+    return `
+      <tr class="${overdueFlag ? 'overdue' : (paid ? 'paid' : '')}">
+        <td class="mono">${formatDate(t.startDate)}</td>
+        <td class="mono">${formatDate(t.dueDate)}${overdueFlag ? '<span class="dot-overdue">●</span>' : ''}</td>
+        <td><span class="project-pill" style="background:${t.projectColor};">${escapeHtml(t.projectName)}</span></td>
+        <td>${escapeHtml(t.category)}</td>
+        <td>${escapeHtml(t.item)}</td>
+        <td class="text-right mono">${formatCurrency(t.unitCost)}</td>
+        <td class="text-right mono">${t.qty || 1}</td>
+        <td>${escapeHtml(t.unit || '')}</td>
+        <td class="text-right mono text-bold">${formatCurrency(t.amount)}</td>
+        <td>${escapeHtml(t.contractorName || '—')}</td>
+        <td><span class="badge ${paymentStatusClass(t.paymentStatus)}">${escapeHtml(t.paymentStatus || '—')}</span></td>
+        <td><span class="badge ${contractorStatusClass(t.contractorStatus)}">${escapeHtml(t.contractorStatus || '—')}</span></td>
+        <td title="${escapeHtml(t.notes || '')}" style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(t.notes || '')}</td>
+        <td>
+          <div class="row-actions">
+            <button class="btn-icon" onclick="openTxForm('${t.id}')" title="Edit">✎</button>
+            <button class="btn-icon" onclick="deleteTx('${t.id}')" title="Delete">🗑</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  const total = rows.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+  document.getElementById('tx-tfoot').innerHTML = `
+    <tr style="background: var(--color-surface); font-weight: 600;">
+      <td colspan="8" class="text-right">Total (${rows.length} txs)</td>
+      <td class="text-right mono">${formatCurrency(total)}</td>
+      <td colspan="5"></td>
+    </tr>
+  `;
+}
+
+function openTxForm(id, defaultProjectId) {
+  const editing = id ? App.state.transactions.find(t => t.id === id) : null;
+  const t = editing || {
+    id: '',
+    projectId: defaultProjectId || App.state.projects[0]?.id || '',
+    startDate: today(),
+    dueDate: '',
+    category: '',
+    item: '',
+    unitCost: 0,
+    qty: 1,
+    amount: 0,
+    contractorId: '',
+    contractorName: '',
+    paymentStatus: 'Not Paid',
+    contractorStatus: 'Not Contacted',
+    notes: '',
+    unit: ''
+  };
+
+  openModal({
+    title: editing ? 'Edit Transaction' : 'Log Transaction',
+    body: `
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Project <span class="required">*</span></label>
+          <select id="tx-project">
+            ${App.state.projects.map(p => `<option value="${p.id}" ${t.projectId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="tx-category">
+            <option value="">Choose…</option>
+            ${App.state.settings.categories.map(c => `<option value="${escapeHtml(c)}" ${t.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Start Date</label>
+          <input type="date" id="tx-start" value="${t.startDate || ''}">
+        </div>
+        <div class="form-group">
+          <label>Due Date</label>
+          <input type="date" id="tx-due" value="${t.dueDate || ''}">
+        </div>
+        <div class="form-group form-full">
+          <label>Item / Service <span class="required">*</span></label>
+          <input type="text" id="tx-item" value="${escapeHtml(t.item)}" placeholder="e.g. Water Pipe Replacement">
+        </div>
+        <div class="form-group">
+          <label>Unit Cost</label>
+          <input type="number" id="tx-cost" value="${t.unitCost || 0}" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Quantity</label>
+          <input type="number" id="tx-qty" value="${t.qty || 1}" min="0" step="any">
+        </div>
+        <div class="form-group">
+          <label>Unit</label>
+          <select id="tx-unit">
+            <option value="">—</option>
+            ${App.state.settings.units.map(u => `<option value="${escapeHtml(u)}" ${t.unit === u ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Total Amount</label>
+          <div class="calc-display" id="tx-total">${formatCurrency(t.amount)}</div>
+        </div>
+        <div class="form-group">
+          <label>Contractor / Vendor</label>
+          <input type="text" id="tx-contractor" list="tx-contractor-list" value="${escapeHtml(t.contractorName || '')}" placeholder="Type or pick…">
+          <datalist id="tx-contractor-list">
+            ${App.state.contractors.map(c => `<option value="${escapeHtml(c.name)}">`).join('')}
+          </datalist>
+        </div>
+        <div class="form-group">
+          <label>Payment Status</label>
+          <select id="tx-payment">
+            ${App.state.settings.paymentStatuses.map(s => `<option value="${escapeHtml(s)}" ${t.paymentStatus === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Work Status</label>
+          <select id="tx-cstatus">
+            ${App.state.settings.contractorStatuses.map(s => `<option value="${escapeHtml(s)}" ${t.contractorStatus === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group form-full">
+          <label>Notes</label>
+          <textarea id="tx-notes">${escapeHtml(t.notes || '')}</textarea>
+        </div>
+      </div>
+    `,
+    footer: `
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="tx-save">${editing ? 'Save Changes' : 'Log Transaction'}</button>
+    `
+  });
+
+  function recalc() {
+    const c = Number(document.getElementById('tx-cost').value) || 0;
+    const q = Number(document.getElementById('tx-qty').value) || 0;
+    document.getElementById('tx-total').textContent = formatCurrency(c * q);
+  }
+  document.getElementById('tx-cost').oninput = recalc;
+  document.getElementById('tx-qty').oninput = recalc;
+
+  document.getElementById('tx-save').onclick = () => {
+    const item = document.getElementById('tx-item').value.trim();
+    if (!item) {
+      showToast('Item is required', 'error');
+      return;
+    }
+    const cost = Number(document.getElementById('tx-cost').value) || 0;
+    const qty = Number(document.getElementById('tx-qty').value) || 0;
+    const contractorName = document.getElementById('tx-contractor').value.trim();
+    const matchedContractor = App.state.contractors.find(c => c.name.toLowerCase() === contractorName.toLowerCase());
+
+    const data = {
+      id: editing?.id || uuid(),
+      projectId: document.getElementById('tx-project').value,
+      startDate: document.getElementById('tx-start').value,
+      dueDate: document.getElementById('tx-due').value,
+      category: document.getElementById('tx-category').value,
+      item,
+      unitCost: cost,
+      qty,
+      amount: cost * qty,
+      contractorId: matchedContractor?.id || '',
+      contractorName,
+      paymentStatus: document.getElementById('tx-payment').value,
+      contractorStatus: document.getElementById('tx-cstatus').value,
+      unit: document.getElementById('tx-unit').value,
+      notes: document.getElementById('tx-notes').value,
+      createdAt: editing?.createdAt || new Date().toISOString()
+    };
+
+    if (editing) {
+      Object.assign(editing, data);
+    } else {
+      App.state.transactions.push(data);
+    }
+    App.save();
+    closeModal();
+    App.render();
+  };
+}
+
+function deleteTx(id) {
+  confirmDialog('Delete this transaction?', () => {
+    App.state.transactions = App.state.transactions.filter(t => t.id !== id);
+    App.save();
+    App.render();
+  }, { danger: true, confirmText: 'Delete' });
+}
+
+// ================================================
+// === CONTRACTORS ================================
+// ================================================
+function renderContractors() {
+  const grid = document.getElementById('contractor-grid');
+  let list = App.state.contractors;
+
+  if (App.state.contractorType !== 'all') {
+    list = list.filter(c => c.type === App.state.contractorType);
+  }
+  if (App.state.contractorSearch) {
+    const q = App.state.contractorSearch.toLowerCase();
+    list = list.filter(c =>
+      (c.name || '').toLowerCase().includes(q) ||
+      (c.specialty || '').toLowerCase().includes(q) ||
+      (c.status || '').toLowerCase().includes(q)
+    );
+  }
+
+  if (!list.length) {
+    grid.innerHTML = emptyStateHTML('No contractors yet', 'Add the people and vendors working on your renovation.');
+    return;
+  }
+
+  grid.innerHTML = list.map(c => {
+    return `
+      <div class="contractor-card" onclick="openContractorDetail('${c.id}')">
+        <div class="contractor-header">
+          <div class="avatar" style="background: ${c.type === 'Vendor' ? 'var(--color-accent)' : 'var(--color-primary)'};">${initials(c.name)}</div>
+          <div style="flex: 1; min-width: 0;">
+            <div class="contractor-name">${escapeHtml(c.name)}</div>
+            <div class="contractor-specialty">${escapeHtml(c.specialty || '')}</div>
+          </div>
+        </div>
+        <div class="contractor-meta">
+          <span class="badge ${c.type === 'Contractor' ? 'badge-amber' : 'badge-info'}">${escapeHtml(c.type)}</span>
+          <span class="badge ${contractorStatusClass(c.status)}">${escapeHtml(c.status || '—')}</span>
+          ${c.rating ? `<span style="font-size: 0.82rem;"><span class="star">★</span> ${escapeHtml(c.rating)}</span>` : ''}
+        </div>
+        ${c.phone ? `<div class="contractor-detail">📞 <a href="tel:${escapeHtml(c.phone)}" onclick="event.stopPropagation()">${escapeHtml(c.phone)}</a></div>` : ''}
+        ${c.email ? `<div class="contractor-detail">✉ <a href="mailto:${escapeHtml(c.email)}" onclick="event.stopPropagation()">${escapeHtml(c.email)}</a></div>` : ''}
+        ${c.experience ? `<div class="contractor-detail">⏱ ${escapeHtml(c.experience)}</div>` : ''}
+        <div class="flex gap-sm" style="margin-top: 0.5rem;">
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); openContractorDetail('${c.id}')">Full Profile</button>
+          <button class="btn-icon" onclick="event.stopPropagation(); openContractorForm('${c.id}')" title="Edit">✎</button>
+          <button class="btn-icon" onclick="event.stopPropagation(); deleteContractor('${c.id}')" title="Delete">🗑</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openContractorForm(id) {
+  const editing = id ? App.state.contractors.find(c => c.id === id) : null;
+  const c = editing || {
+    id: '', type: 'Contractor', name: '', specialty: '', website: '',
+    experience: '', rating: '', certification: '', contactPerson: '',
+    phone: '', email: '', pricing: '', paymentTerms: '', leadTime: '',
+    warranty: '', status: 'Not Contacted', notes: '', startDate: ''
+  };
+
+  openModal({
+    title: editing ? 'Edit Contractor' : 'Add Contractor',
+    body: `
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label>Type</label>
+          <div class="toggle-group" id="cf-type-toggle">
+            <button type="button" class="toggle-btn ${c.type === 'Contractor' ? 'active' : ''}" data-t="Contractor">Contractor</button>
+            <button type="button" class="toggle-btn ${c.type === 'Vendor' ? 'active' : ''}" data-t="Vendor">Vendor</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Name <span class="required">*</span></label>
+          <input type="text" id="cf-name" value="${escapeHtml(c.name)}">
+        </div>
+        <div class="form-group">
+          <label>Specialty</label>
+          <input type="text" id="cf-specialty" value="${escapeHtml(c.specialty)}">
+        </div>
+        <div class="form-group">
+          <label>Website</label>
+          <input type="text" id="cf-website" value="${escapeHtml(c.website)}">
+        </div>
+        <div class="form-group">
+          <label>Experience</label>
+          <input type="text" id="cf-experience" value="${escapeHtml(c.experience)}" placeholder="e.g. 12 years">
+        </div>
+        <div class="form-group">
+          <label>Rating</label>
+          <input type="text" id="cf-rating" value="${escapeHtml(c.rating)}" placeholder="e.g. 4.8/5">
+        </div>
+        <div class="form-group">
+          <label>Certification</label>
+          <input type="text" id="cf-cert" value="${escapeHtml(c.certification)}">
+        </div>
+        <div class="form-group">
+          <label>Contact Person</label>
+          <input type="text" id="cf-contact" value="${escapeHtml(c.contactPerson)}">
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="text" id="cf-phone" value="${escapeHtml(c.phone)}">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="cf-email" value="${escapeHtml(c.email)}">
+        </div>
+        <div class="form-group">
+          <label>Pricing</label>
+          <input type="text" id="cf-pricing" value="${escapeHtml(c.pricing)}">
+        </div>
+        <div class="form-group">
+          <label>Payment Terms</label>
+          <input type="text" id="cf-terms" value="${escapeHtml(c.paymentTerms)}">
+        </div>
+        <div class="form-group">
+          <label>Lead Time</label>
+          <input type="text" id="cf-lead" value="${escapeHtml(c.leadTime)}">
+        </div>
+        <div class="form-group">
+          <label>Warranty</label>
+          <input type="text" id="cf-warranty" value="${escapeHtml(c.warranty)}">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="cf-status">
+            ${App.state.settings.contractorStatuses.map(s => `<option value="${escapeHtml(s)}" ${c.status === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Start Date</label>
+          <input type="date" id="cf-startdate" value="${c.startDate || ''}">
+        </div>
+        <div class="form-group form-full">
+          <label>Notes</label>
+          <textarea id="cf-notes">${escapeHtml(c.notes)}</textarea>
+        </div>
+      </div>
+    `,
+    footer: `
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="cf-save">${editing ? 'Save Changes' : 'Add Contractor'}</button>
+    `
+  });
+
+  let chosenType = c.type;
+  document.getElementById('cf-type-toggle').addEventListener('click', e => {
+    if (e.target.classList.contains('toggle-btn')) {
+      chosenType = e.target.dataset.t;
+      document.querySelectorAll('#cf-type-toggle .toggle-btn').forEach(b => b.classList.toggle('active', b.dataset.t === chosenType));
+    }
+  });
+
+  document.getElementById('cf-save').onclick = () => {
+    const name = document.getElementById('cf-name').value.trim();
+    if (!name) { showToast('Name is required', 'error'); return; }
+    const data = {
+      id: editing?.id || uuid(),
+      type: chosenType,
+      name,
+      specialty: document.getElementById('cf-specialty').value,
+      website: document.getElementById('cf-website').value,
+      experience: document.getElementById('cf-experience').value,
+      rating: document.getElementById('cf-rating').value,
+      certification: document.getElementById('cf-cert').value,
+      contactPerson: document.getElementById('cf-contact').value,
+      phone: document.getElementById('cf-phone').value,
+      email: document.getElementById('cf-email').value,
+      pricing: document.getElementById('cf-pricing').value,
+      paymentTerms: document.getElementById('cf-terms').value,
+      leadTime: document.getElementById('cf-lead').value,
+      warranty: document.getElementById('cf-warranty').value,
+      status: document.getElementById('cf-status').value,
+      startDate: document.getElementById('cf-startdate').value,
+      notes: document.getElementById('cf-notes').value,
+      activityLog: editing?.activityLog || []
+    };
+
+    if (editing && editing.status !== data.status) {
+      data.activityLog = [...(editing.activityLog || []), {
+        timestamp: new Date().toISOString(),
+        change: `Status changed from "${editing.status}" to "${data.status}"`
+      }];
+    }
+
+    if (editing) Object.assign(editing, data);
+    else App.state.contractors.push(data);
+
+    App.save();
+    closeModal();
+    App.render();
+  };
+}
+
+function deleteContractor(id) {
+  confirmDialog('Delete this contractor?', () => {
+    App.state.contractors = App.state.contractors.filter(c => c.id !== id);
+    App.save();
+    App.render();
+  }, { danger: true, confirmText: 'Delete' });
+}
+
+function openContractorDetail(id) {
+  const c = App.state.contractors.find(x => x.id === id);
+  if (!c) return;
+  const linkedTxs = App.state.transactions.filter(t =>
+    t.contractorId === c.id || (t.contractorName && t.contractorName.toLowerCase() === c.name.toLowerCase())
+  );
+
+  openDrawer({
+    title: c.name,
+    body: `
+      <div class="drawer-section">
+        <div class="flex-between mb-md">
+          <div class="flex gap-sm">
+            <span class="badge ${c.type === 'Contractor' ? 'badge-amber' : 'badge-info'}">${escapeHtml(c.type)}</span>
+            <span class="badge ${contractorStatusClass(c.status)}">${escapeHtml(c.status)}</span>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="closeDrawer(); openContractorForm('${c.id}')">Edit</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Overview</h3>
+        ${c.specialty ? `<div class="stat-row"><span>Specialty</span><span>${escapeHtml(c.specialty)}</span></div>` : ''}
+        ${c.experience ? `<div class="stat-row"><span>Experience</span><span>${escapeHtml(c.experience)}</span></div>` : ''}
+        ${c.rating ? `<div class="stat-row"><span>Rating</span><span><span class="star">★</span> ${escapeHtml(c.rating)}</span></div>` : ''}
+        ${c.certification ? `<div class="stat-row"><span>Certification</span><span>${escapeHtml(c.certification)}</span></div>` : ''}
+        ${c.website ? `<div class="stat-row"><span>Website</span><a href="${escapeHtml(c.website.startsWith('http') ? c.website : 'https://' + c.website)}" target="_blank" rel="noopener">${escapeHtml(c.website)}</a></div>` : ''}
+      </div>
+
+      <div class="drawer-section">
+        <h3>Contact</h3>
+        ${c.contactPerson ? `<div class="stat-row"><span>Contact</span><span>${escapeHtml(c.contactPerson)}</span></div>` : ''}
+        ${c.phone ? `<div class="stat-row"><span>Phone</span><a href="tel:${escapeHtml(c.phone)}">${escapeHtml(c.phone)}</a></div>` : ''}
+        ${c.email ? `<div class="stat-row"><span>Email</span><a href="mailto:${escapeHtml(c.email)}">${escapeHtml(c.email)}</a></div>` : ''}
+      </div>
+
+      <div class="drawer-section">
+        <h3>Commercial</h3>
+        ${c.pricing ? `<div class="stat-row"><span>Pricing</span><span>${escapeHtml(c.pricing)}</span></div>` : ''}
+        ${c.paymentTerms ? `<div class="stat-row"><span>Payment Terms</span><span>${escapeHtml(c.paymentTerms)}</span></div>` : ''}
+        ${c.leadTime ? `<div class="stat-row"><span>Lead Time</span><span>${escapeHtml(c.leadTime)}</span></div>` : ''}
+        ${c.warranty ? `<div class="stat-row"><span>Warranty</span><span>${escapeHtml(c.warranty)}</span></div>` : ''}
+        ${c.startDate ? `<div class="stat-row"><span>Start Date</span><span>${formatDate(c.startDate)}</span></div>` : ''}
+      </div>
+
+      ${c.notes ? `
+      <div class="drawer-section">
+        <h3>Notes</h3>
+        <p>${escapeHtml(c.notes)}</p>
+      </div>` : ''}
+
+      <div class="drawer-section">
+        <h3>Linked Transactions (${linkedTxs.length})</h3>
+        ${linkedTxs.length ? linkedTxs.map(t => `
+          <div class="recent-tx-row">
+            <div class="recent-tx-item">${escapeHtml(t.item)}</div>
+            <div class="recent-tx-amount">${formatCurrency(t.amount)}</div>
+            <span class="badge ${paymentStatusClass(t.paymentStatus)}">${escapeHtml(t.paymentStatus || '—')}</span>
+          </div>
+        `).join('') : '<p class="text-muted">No transactions assigned</p>'}
+      </div>
+
+      ${c.activityLog?.length ? `
+      <div class="drawer-section">
+        <h3>Activity</h3>
+        <div class="timeline">
+          ${[...c.activityLog].reverse().map(a => `
+            <div class="timeline-item">
+              <div>${escapeHtml(a.change)}</div>
+              <div class="timeline-date">${formatDate(a.timestamp.slice(0, 10))}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>` : ''}
+    `
+  });
+}
+
+// ================================================
+// === SETTINGS ===================================
+// ================================================
+function renderSettings() {
+  document.getElementById('setting-currency').value = App.state.settings.currency;
+  document.getElementById('setting-appname').value = App.state.settings.appName;
+
+  function renderList(containerId, items, key) {
+    const ct = document.getElementById(containerId);
+    if (!items.length) {
+      ct.innerHTML = '<p class="text-muted">None yet</p>';
+      return;
+    }
+    ct.innerHTML = items.map((item, i) => `
+      <div class="list-manage">
+        <span>${escapeHtml(item)}</span>
+        <button class="btn-icon" onclick="removeSettingItem('${key}', ${i})">×</button>
+      </div>
+    `).join('');
+  }
+  renderList('settings-categories-list', App.state.settings.categories, 'categories');
+  renderList('settings-units-list', App.state.settings.units, 'units');
+  renderList('settings-payment-statuses', App.state.settings.paymentStatuses, 'paymentStatuses');
+  renderList('settings-contractor-statuses', App.state.settings.contractorStatuses, 'contractorStatuses');
+}
+
+function removeSettingItem(key, i) {
+  const item = App.state.settings[key][i];
+  let warning = '';
+  if (key === 'categories') {
+    const used = App.state.transactions.filter(t => t.category === item).length;
+    if (used > 0) warning = ` ${used} transactions use this category.`;
+  }
+  confirmDialog(`Remove "${item}"?${warning}`, () => {
+    App.state.settings[key].splice(i, 1);
+    App.save();
+    renderSettings();
+  }, { danger: true, confirmText: 'Remove' });
+}
+
+// ================================================
+// === EMPTY STATE ================================
+// ================================================
+function emptyStateHTML(title, message) {
+  return `
+    <div class="empty-state">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10"/>
+      </svg>
+      <h3>${escapeHtml(title)}</h3>
+      <p>${escapeHtml(message)}</p>
+    </div>
+  `;
+}
+
+// ================================================
+// === EXPORT/IMPORT ==============================
+// ================================================
+function exportTxCSV() {
+  const f = App.state.txFilters;
+  let rows = App.state.transactions.map(t => ({
+    ...t,
+    projectName: projectName(t.projectId)
+  }));
+  if (f.project) rows = rows.filter(t => t.projectId === f.project);
+  if (f.category) rows = rows.filter(t => t.category === f.category);
+  if (f.status) rows = rows.filter(t => t.paymentStatus === f.status);
+
+  const headers = ['Start Date', 'Due Date', 'Project', 'Category', 'Item', 'Unit Cost', 'Qty', 'Unit', 'Amount', 'Contractor', 'Payment Status', 'Work Status', 'Notes'];
+  const lines = [headers.join(',')];
+  rows.forEach(t => {
+    const row = [
+      t.startDate, t.dueDate, t.projectName, t.category, t.item,
+      t.unitCost, t.qty, t.unit, t.amount, t.contractorName,
+      t.paymentStatus, t.contractorStatus, t.notes
+    ].map(v => {
+      const s = (v == null ? '' : String(v));
+      return s.includes(',') || s.includes('"') || s.includes('\n')
+        ? `"${s.replace(/"/g, '""')}"`
+        : s;
+    });
+    lines.push(row.join(','));
+  });
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+  triggerDownload(blob, `${App.state.settings.appName || 'renovation'}-transactions.csv`);
+}
+
+function importCSV(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const text = e.target.result;
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) {
+        showToast('Empty CSV', 'error');
+        return;
+      }
+      const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase().trim());
+      const idxStart = headers.findIndex(h => h.includes('start'));
+      const idxDue = headers.findIndex(h => h.includes('due'));
+      const idxProj = headers.findIndex(h => h.includes('project'));
+      const idxCat = headers.findIndex(h => h.includes('category'));
+      const idxItem = headers.findIndex(h => h.includes('item'));
+      const idxCost = headers.findIndex(h => h.includes('unit cost') || h === 'cost');
+      const idxQty = headers.findIndex(h => h === 'qty' || h.includes('quantity'));
+      const idxUnit = headers.findIndex(h => h === 'unit');
+      const idxAmt = headers.findIndex(h => h.includes('amount'));
+      const idxCont = headers.findIndex(h => h.includes('contractor') || h.includes('vendor'));
+      const idxPay = headers.findIndex(h => h.includes('payment'));
+      const idxWork = headers.findIndex(h => h.includes('work') || h.includes('contractor status'));
+      const idxNotes = headers.findIndex(h => h.includes('note'));
+
+      let added = 0;
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCSVLine(lines[i]);
+        const item = cols[idxItem] || '';
+        if (!item) continue;
+        const projName = cols[idxProj] || '';
+        const proj = App.state.projects.find(p => p.name.toLowerCase() === projName.toLowerCase());
+        const cost = Number(cols[idxCost]) || 0;
+        const qty = Number(cols[idxQty]) || 1;
+        const amount = Number(cols[idxAmt]) || cost * qty;
+
+        App.state.transactions.push({
+          id: uuid(),
+          projectId: proj?.id || App.state.projects[0]?.id || '',
+          startDate: cols[idxStart] || today(),
+          dueDate: cols[idxDue] || '',
+          category: cols[idxCat] || '',
+          item,
+          unitCost: cost,
+          qty,
+          unit: cols[idxUnit] || '',
+          amount,
+          contractorId: '',
+          contractorName: cols[idxCont] || '',
+          paymentStatus: cols[idxPay] || 'Not Paid',
+          contractorStatus: cols[idxWork] || 'Not Contacted',
+          notes: cols[idxNotes] || '',
+          createdAt: new Date().toISOString()
+        });
+        added++;
+      }
+      App.save();
+      App.render();
+      showToast(`Imported ${added} transactions`, 'success');
+    } catch (err) {
+      console.error(err);
+      showToast('Failed to import CSV', 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function parseCSVLine(line) {
+  const result = [];
+  let curr = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') { curr += '"'; i++; }
+      else if (ch === '"') inQuotes = false;
+      else curr += ch;
+    } else {
+      if (ch === ',') { result.push(curr); curr = ''; }
+      else if (ch === '"') inQuotes = true;
+      else curr += ch;
+    }
+  }
+  result.push(curr);
+  return result;
+}
+
+function exportJSON() {
+  const data = {
+    version: 1,
+    exported: new Date().toISOString(),
+    projects: App.state.projects,
+    transactions: App.state.transactions,
+    contractors: App.state.contractors,
+    settings: App.state.settings
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  triggerDownload(blob, `${App.state.settings.appName || 'renovation'}-backup.json`);
+}
+
+function importJSON(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      confirmDialog('This will replace ALL current data. Continue?', () => {
+        App.state.projects = data.projects || [];
+        App.state.transactions = data.transactions || [];
+        App.state.contractors = data.contractors || [];
+        if (data.settings) App.state.settings = { ...App.defaultSettings(), ...data.settings };
+        App.save();
+        App.render();
+        showToast('Backup imported', 'success');
+      }, { danger: true, confirmText: 'Replace All' });
+    } catch (err) {
+      showToast('Invalid JSON file', 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ================================================
+// === SAMPLE DATA ================================
+// ================================================
+function loadSampleData() {
+  App.state.settings = App.defaultSettings();
+
+  const projectNames = [
+    { name: 'Kitchen Remodel', color: '#C97B63', budget: 55000 },
+    { name: 'Bathroom Upgrade', color: '#8DA58B', budget: 22000 },
+    { name: 'Attic Insulation', color: '#9B7BA3', budget: 8500 },
+    { name: 'Basement Finishing', color: '#7B8DA5', budget: 35000 },
+    { name: 'Roof Overhaul', color: '#B9634F', budget: 18000 },
+    { name: 'Garden Landscaping', color: '#6F8B5D', budget: 12000 },
+    { name: 'Garage Expansion', color: '#C97B63', budget: 28000 },
+    { name: 'Window Replacements', color: '#8DA58B', budget: 14000 },
+    { name: 'Living Room Paint Job', color: '#9B7BA3', budget: 4500 },
+    { name: 'Outdoor Lighting Setup', color: '#6F8B5D', budget: 3800 }
+  ];
+
+  const statuses = ['In Progress', 'Not Started', 'In Progress', 'In Progress', 'On Hold', 'In Progress', 'Not Started', 'Completed', 'Completed', 'In Progress'];
+
+  App.state.projects = projectNames.map((p, i) => ({
+    id: uuid(),
+    name: p.name,
+    description: `${p.name} renovation project`,
+    startDate: '2026-' + String(((i % 9) + 4)).padStart(2, '0') + '-01',
+    endDate: '2026-' + String(((i % 6) + 7)).padStart(2, '0') + '-' + String((10 + i * 2) % 28 + 1).padStart(2, '0'),
+    status: statuses[i],
+    totalBudget: p.budget,
+    color: p.color,
+    categories: [
+      { name: 'Plumbing', budget: Math.round(p.budget * 0.18) },
+      { name: 'Electrical Fixtures', budget: Math.round(p.budget * 0.22) },
+      { name: 'Cabinetry', budget: Math.round(p.budget * 0.25) },
+      { name: 'Flooring', budget: Math.round(p.budget * 0.15) },
+      { name: 'Painting (Interior)', budget: Math.round(p.budget * 0.08) }
+    ]
+  }));
+
+  const contractors = [
+    { type: 'Contractor', name: 'Elite Build Solutions', specialty: 'Kitchen Renovation', website: 'www.elitebuild.com', experience: '12 years', rating: '4.8/5', certification: 'Licensed & Insured', contactPerson: 'John Reynolds', phone: '(555) 123-4567', email: 'contact@elitebuild.com', pricing: '$15,000 (estimate)', paymentTerms: '50% upfront, 50% on finish', leadTime: '2 weeks', warranty: '2 years on labor', status: 'In Progress' },
+    { type: 'Vendor', name: 'GreenTile Co.', specialty: 'Tile Supply', website: 'www.greentile.com', experience: '8 years', rating: '4.6/5', certification: 'Verified Supplier', contactPerson: 'Maria Chen', phone: '(555) 234-5678', email: 'orders@greentile.com', pricing: '$4/sq.ft', paymentTerms: 'Net 30', leadTime: '1 week', warranty: '1 year', status: 'Estimate Received' },
+    { type: 'Contractor', name: 'Precision Electric', specialty: 'Electrical Installation', website: 'www.precisionelectric.com', experience: '15 years', rating: '4.9/5', certification: 'Master Electrician', contactPerson: 'Bob Stearns', phone: '(555) 345-6789', email: 'bob@precisionelectric.com', pricing: '$8,500 (estimate)', paymentTerms: '25% deposit', leadTime: '3 days', warranty: '5 years', status: 'Work Completed' },
+    { type: 'Vendor', name: 'Luxe Cabinets', specialty: 'Custom Cabinets Supply', website: 'www.luxecabinets.com', experience: '20 years', rating: '4.7/5', certification: 'Premium Quality', contactPerson: 'Diane Pham', phone: '(555) 456-7890', email: 'sales@luxecabinets.com', pricing: '$18,000', paymentTerms: '50% deposit', leadTime: '6 weeks', warranty: '10 years', status: 'Work Scheduled' },
+    { type: 'Contractor', name: 'AquaFlow Plumbing', specialty: 'Plumbing', website: 'www.aquaflowplumbing.com', experience: '10 years', rating: '4.5/5', certification: 'Licensed Plumber', contactPerson: 'Tony Vasquez', phone: '(555) 567-8901', email: 'tony@aquaflow.com', pricing: '$6,200', paymentTerms: 'Net 15', leadTime: '1 week', warranty: '3 years', status: 'Urgent Attention Required' }
+  ];
+
+  App.state.contractors = contractors.map(c => ({ id: uuid(), notes: '', startDate: '2026-07-01', activityLog: [], ...c }));
+
+  const txData = [
+    ['Kitchen Remodel', 'Plumbing', 'Water Pipe Replacement', 1000, 5, 'ft', 'AquaFlow Plumbing', 'Paid', 'Work Completed', '2026-07-02', '2026-07-09'],
+    ['Kitchen Remodel', 'Electrical Fixtures', 'Pendant Lights', 280, 4, 'piece', 'Precision Electric', 'Paid', 'Work Completed', '2026-07-05', '2026-07-12'],
+    ['Kitchen Remodel', 'Cabinetry', 'Custom Cabinets', 4500, 1, 'set', 'Luxe Cabinets', 'Deposit Paid', 'Work Scheduled', '2026-07-08', '2026-08-20'],
+    ['Bathroom Upgrade', 'Tile Work', 'Floor Tiles', 4, 250, 'sq.ft', 'GreenTile Co.', 'Pending Invoice', 'Estimate Received', '2026-07-10', '2026-07-25'],
+    ['Bathroom Upgrade', 'Plumbing', 'Faucet Installation', 320, 2, 'piece', 'AquaFlow Plumbing', 'Not Paid', 'Urgent Attention Required', '2026-07-12', '2026-07-20'],
+    ['Attic Insulation', 'Insulation Materials', 'Spray Foam', 2.5, 800, 'sq.ft', 'Elite Build Solutions', 'Paid', 'Work Completed', '2026-06-15', '2026-06-22'],
+    ['Basement Finishing', 'Drywall Installation', 'Drywall Panels', 12, 35, 'panel', '', 'Not Paid', 'Contacted', '2026-08-01', '2026-08-15'],
+    ['Basement Finishing', 'Painting (Interior)', 'Interior Paint', 45, 8, 'gallon', '', 'Paid via Cash', 'Work Completed', '2026-08-05', '2026-08-08'],
+    ['Roof Overhaul', 'Roofing Shingles', 'Asphalt Shingles', 95, 22, 'bundle', '', 'Partially Paid', 'In Progress', '2026-05-20', '2026-06-10'],
+    ['Garden Landscaping', 'Landscaping Materials', 'Mulch', 35, 12, 'cubic yd', '', 'Paid', 'Work Completed', '2026-04-15', '2026-04-20'],
+    ['Garden Landscaping', 'Landscaping Materials', 'Decorative Stones', 8, 50, 'unit', '', 'Paid', 'Work Completed', '2026-04-18', '2026-04-25'],
+    ['Garage Expansion', 'Concrete Foundation', 'Concrete Pour', 180, 22, 'cubic yd', 'Elite Build Solutions', 'Awaiting Approval', 'Negotiating Terms', '2026-09-01', '2026-09-15'],
+    ['Window Replacements', 'Windows & Frames', 'Double-pane Windows', 480, 8, 'unit', '', 'Paid', 'Work Completed', '2026-03-10', '2026-04-01'],
+    ['Living Room Paint Job', 'Painting (Interior)', 'Premium Paint', 55, 6, 'gallon', '', 'Paid', 'Work Completed', '2026-02-20', '2026-02-25'],
+    ['Outdoor Lighting Setup', 'Electrical Fixtures', 'LED Path Lights', 38, 24, 'piece', 'Precision Electric', 'Paid', 'Work Completed', '2026-05-05', '2026-05-10'],
+    ['Kitchen Remodel', 'Flooring', 'Hardwood Planks', 6.5, 320, 'sq.ft', '', 'Pending Invoice', 'Work Scheduled', '2026-07-15', '2026-08-01'],
+    ['Bathroom Upgrade', 'Lighting', 'Vanity Mirror', 220, 1, 'piece', '', 'Not Paid', 'Contacted', '2026-07-20', '2026-07-30'],
+    ['Attic Insulation', 'Labor', 'Insulation Crew', 50, 16, 'hour', 'Elite Build Solutions', 'Paid', 'Work Completed', '2026-06-15', '2026-06-22'],
+    ['Roof Overhaul', 'Labor', 'Roofing Crew', 65, 40, 'hour', '', 'Overdue', 'Delayed', '2026-05-20', '2026-04-15'],
+    ['Basement Finishing', 'HVAC', 'Mini-Split Unit', 1800, 1, 'unit', '', 'Payment Scheduled', 'Work Scheduled', '2026-08-10', '2026-08-25'],
+    ['Garage Expansion', 'Hardware', 'Garage Door Opener', 350, 1, 'unit', '', 'Not Paid', 'Estimate Received', '2026-09-05', '2026-09-20']
+  ];
+
+  App.state.transactions = txData.map(row => {
+    const [pname, cat, item, cost, qty, unit, contractor, payStatus, workStatus, start, due] = row;
+    const proj = App.state.projects.find(p => p.name === pname);
+    const cont = App.state.contractors.find(c => c.name === contractor);
+    return {
+      id: uuid(),
+      projectId: proj?.id || '',
+      startDate: start,
+      dueDate: due,
+      category: cat,
+      item,
+      unitCost: cost,
+      qty,
+      unit,
+      amount: cost * qty,
+      contractorId: cont?.id || '',
+      contractorName: contractor || '',
+      paymentStatus: payStatus,
+      contractorStatus: workStatus,
+      notes: '',
+      createdAt: new Date(start + 'T10:00:00').toISOString()
+    };
+  });
+
+  App.save();
+  App.render();
+}
+
+// ================================================
+// === EVENT WIRING ===============================
+// ================================================
+function wireEvents() {
+  // Nav tabs
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => App.navigate(tab.dataset.view));
+  });
+
+  // Modal close
+  document.getElementById('modal-close').onclick = closeModal;
+  document.getElementById('modal-overlay').addEventListener('click', e => {
+    if (e.target.id === 'modal-overlay') closeModal();
+  });
+
+  // Drawer close
+  document.getElementById('drawer-close').onclick = closeDrawer;
+  document.getElementById('drawer-overlay').onclick = closeDrawer;
+
+  // Escape key
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeModal();
+      closeDrawer();
+    }
+    if (e.key === 'n' || e.key === 'N') {
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      const view = App.state.currentView;
+      if (view === 'projects') openProjectForm();
+      else if (view === 'transactions') openTxForm();
+      else if (view === 'contractors') openContractorForm();
+    }
+  });
+
+  // Dashboard
+  document.getElementById('dashboard-project-filter').onchange = e => {
+    App.state.dashboardProject = e.target.value;
+    renderDashboard();
+  };
+
+  // Projects
+  document.getElementById('new-project-btn').onclick = () => openProjectForm();
+  document.getElementById('project-sort').onchange = e => {
+    App.state.projectSort = e.target.value;
+    renderProjects();
+  };
+
+  // Transactions
+  document.getElementById('new-tx-btn').onclick = () => {
+    if (!App.state.projects.length) {
+      showToast('Create a project first', 'error');
+      return;
+    }
+    openTxForm();
+  };
+  document.getElementById('export-csv-btn').onclick = exportTxCSV;
+  document.getElementById('import-csv-btn').onclick = () => document.getElementById('import-csv-input').click();
+  document.getElementById('import-csv-input').onchange = e => {
+    if (e.target.files[0]) importCSV(e.target.files[0]);
+    e.target.value = '';
+  };
+
+  // Sort
+  document.querySelectorAll('#tx-table th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.sort;
+      if (App.state.txSort.key === key) {
+        App.state.txSort.dir = App.state.txSort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        App.state.txSort.key = key;
+        App.state.txSort.dir = 'asc';
+      }
+      renderTransactions();
+    });
+  });
+
+  // Filters
+  ['tx-filter-project', 'tx-filter-category', 'tx-filter-status', 'tx-filter-from', 'tx-filter-to', 'tx-filter-search'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      App.state.txFilters = {
+        project: document.getElementById('tx-filter-project').value,
+        category: document.getElementById('tx-filter-category').value,
+        status: document.getElementById('tx-filter-status').value,
+        from: document.getElementById('tx-filter-from').value,
+        to: document.getElementById('tx-filter-to').value,
+        search: document.getElementById('tx-filter-search').value
+      };
+      renderTransactions();
+    });
+  });
+  document.getElementById('clear-filters').onclick = () => {
+    App.state.txFilters = { project: '', category: '', status: '', from: '', to: '', search: '' };
+    ['tx-filter-project', 'tx-filter-category', 'tx-filter-status', 'tx-filter-from', 'tx-filter-to', 'tx-filter-search'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    renderTransactions();
+  };
+
+  // Contractors
+  document.getElementById('new-contractor-btn').onclick = () => openContractorForm();
+  document.getElementById('contractor-type-toggle').addEventListener('click', e => {
+    if (e.target.classList.contains('toggle-btn')) {
+      App.state.contractorType = e.target.dataset.type;
+      document.querySelectorAll('#contractor-type-toggle .toggle-btn').forEach(b => b.classList.toggle('active', b.dataset.type === App.state.contractorType));
+      renderContractors();
+    }
+  });
+  document.getElementById('contractor-search').oninput = e => {
+    App.state.contractorSearch = e.target.value;
+    renderContractors();
+  };
+
+  // Settings
+  document.getElementById('setting-currency').onchange = e => {
+    App.state.settings.currency = e.target.value || '$';
+    App.save();
+    App.render();
+  };
+  document.getElementById('setting-appname').onchange = e => {
+    App.state.settings.appName = e.target.value;
+    App.save();
+  };
+
+  ['category', 'unit', 'payment-status', 'contractor-status'].forEach(type => {
+    document.getElementById(`add-${type}-btn`).onclick = () => {
+      const inp = document.getElementById(`new-${type}-input`);
+      const val = inp.value.trim();
+      if (!val) return;
+      const keyMap = { 'category': 'categories', 'unit': 'units', 'payment-status': 'paymentStatuses', 'contractor-status': 'contractorStatuses' };
+      const key = keyMap[type];
+      if (!App.state.settings[key].includes(val)) {
+        App.state.settings[key].push(val);
+        App.save();
+        renderSettings();
+      }
+      inp.value = '';
+    };
+  });
+
+  document.getElementById('export-json-btn').onclick = exportJSON;
+  document.getElementById('import-json-btn').onclick = () => document.getElementById('import-json-input').click();
+  document.getElementById('import-json-input').onchange = e => {
+    if (e.target.files[0]) importJSON(e.target.files[0]);
+    e.target.value = '';
+  };
+  document.getElementById('load-sample-btn').onclick = () => {
+    confirmDialog('Load sample data? This will replace all current data.', () => {
+      loadSampleData();
+      showToast('Sample data loaded', 'success');
+    });
+  };
+  document.getElementById('clear-all-btn').onclick = () => {
+    openModal({
+      title: 'Clear All Data',
+      body: `
+        <p class="mb-md">This will permanently delete all projects, transactions, contractors, and reset settings.</p>
+        <p class="mb-md">Type <strong>DELETE</strong> below to confirm:</p>
+        <input type="text" id="clear-confirm-input" placeholder="DELETE">
+      `,
+      footer: `
+        <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-danger" id="clear-confirm-btn">Clear Everything</button>
+      `
+    });
+    document.getElementById('clear-confirm-btn').onclick = () => {
+      if (document.getElementById('clear-confirm-input').value === 'DELETE') {
+        App.resetState();
+        App.save();
+        closeModal();
+        App.render();
+        showToast('All data cleared', 'success');
+      } else {
+        showToast('Type DELETE to confirm', 'error');
+      }
+    };
+  };
+
+  // Dashboard "View All" button
+  document.querySelector('[data-view="transactions"].btn-ghost')?.addEventListener('click', () => App.navigate('transactions'));
+}
+
+// ================================================
+// === INIT =======================================
+// ================================================
+window.addEventListener('DOMContentLoaded', () => {
+  App.load();
+  wireEvents();
+  App.render();
+});
+
+</script>
+
+</body>
+</html>
